@@ -1,4 +1,4 @@
-package com.mranduv.yelkanadi;
+package com.anduv.yelkanadi;
 
 import com.getcapacitor.BridgeActivity;
 

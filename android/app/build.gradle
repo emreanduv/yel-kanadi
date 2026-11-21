@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "com.mranduv.yelkanadi"
+    namespace "com.anduv.yelkanadi"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.mranduv.yelkanadi"
+        applicationId "com.anduv.yelkanadi"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

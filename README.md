@@ -11,7 +11,7 @@ Yatay kaydırmalı uçuş ve atış oyunu. Alp, firuze türbinin gücüyle uçar
 - `store/` — mağaza metinleri, ikonlar, ekran görüntüleri
 
 ## Kimlik
-- Bundle / paket: `com.mranduv.yelkanadi`
+- Bundle / paket: `com.anduv.yelkanadi`
 - Sürüm: 1.0.0 (build 1)
 - Fiyat: 1,99 $ — reklam yok, uygulama içi satın alma yok, veri toplama yok
 

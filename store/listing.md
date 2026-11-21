@@ -1,7 +1,7 @@
 # Yel Kanadı — Mağaza Bilgileri
 
 **Geliştirici adı:** Mr. Anduv!
-**Paket / Bundle ID:** com.mranduv.yelkanadi
+**Paket / Bundle ID:** com.anduv.yelkanadi
 **Sürüm:** 1.0.0 (build 1)
 **Fiyat:** 1,99 $ (ücretli uygulama; reklam ve uygulama içi satın alma yok)
 **Kategori:** Oyunlar › Aksiyon (ikincil: Arcade)
