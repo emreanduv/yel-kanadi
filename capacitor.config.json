@@ -1,0 +1,8 @@
+{
+  "appId": "com.mranduv.yelkanadi",
+  "appName": "Yel Kanadı",
+  "webDir": "www",
+  "backgroundColor": "#04060c",
+  "ios": { "contentInset": "never" },
+  "android": { "allowMixedContent": false }
+}

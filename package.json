@@ -1,0 +1,19 @@
+{
+  "name": "yel-kanadi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Yel Kanadı — Bir Mr. Anduv! yapımıdır.",
+  "scripts": {
+    "sync": "npx cap sync",
+    "android": "npx cap open android",
+    "ios": "npx cap open ios"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
