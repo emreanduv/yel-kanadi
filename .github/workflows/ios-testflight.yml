@@ -2,9 +2,6 @@ name: iOS → App Store Connect (TestFlight)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['www/**', 'ios/**', 'capacitor.config.json', 'package.json']
 
 jobs:
   build-upload:
@@ -19,7 +16,7 @@ jobs:
       - name: Bağımlılıklar
         run: npm ci
 
-      - name: Capacitor iOS senkron (pod install dahil)
+      - name: Capacitor iOS senkron
         run: npx cap sync ios
 
       - name: App Store Connect API anahtarı
@@ -35,7 +32,7 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/App.xcarchive archive \
             DEVELOPMENT_TEAM=4UFRQ97N4C CODE_SIGN_STYLE=Automatic \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} \
