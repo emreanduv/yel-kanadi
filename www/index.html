@@ -790,6 +790,7 @@ function killEnemy(e) {
 function finish(kind, why) {
   if (G.state === 'result') return;
   G.state = 'result'; G.res = { kind, why, stars: 0, t: 0 };
+  if (kind === 'clear' && window.BildirimOrtak) BildirimOrtak.basari();
   if (G.mode === 'career' && kind === 'clear') {
     const st = G.earth >= 80 ? 3 : G.earth >= 50 ? 2 : 1; G.res.stars = st;
     save.stars[G.level] = Math.max(save.stars[G.level] || 0, st);
@@ -1334,5 +1335,6 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 </script>
+<script src="bildirim-ortak.js"></script><script src="bildirim-paket.js"></script>
 </body>
 </html>
