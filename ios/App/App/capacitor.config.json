@@ -9,5 +9,10 @@
 	"android": {
 		"allowMixedContent": false
 	},
-	"packageClassList": []
+	"packageClassList": [
+		"InAppReviewPlugin",
+		"HapticsPlugin",
+		"LocalNotificationsPlugin",
+		"SharePlugin"
+	]
 }

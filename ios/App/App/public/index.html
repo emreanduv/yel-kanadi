@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<script src="ses-kurtarici.js"></script><script src="titresim.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Yel Kanadı</title>
@@ -48,12 +49,13 @@ addEventListener('resize', resize);
 
 /* ---------------- Kayıt ---------------- */
 const SAVE_KEY = 'yelkanadi_v1';
-let save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0 };
+let save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0, lang: null, rateAsks: 0, rated: 0 };
+const SURUM = '1.0.0';
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
 /* ---------------- Dil ---------------- */
-let lang = 'tr';
+let lang = save.lang === 'en' ? 'en' : 'tr';
 const L = {
   tr: {
     title: 'YEL KANADI', tag: 'Rüzgâr artık senin kanadın.', free: 'Serbest Uçuş', career: 'Bölümler',
@@ -66,6 +68,10 @@ const L = {
     heroDown: 'Alp düştü.', time: 'Süre', power: 'GÜÇ +', shield: 'KALKAN', heal: 'CAN +', earthUp: 'DÜNYA +',
     spec: 'KASIRGA +', kasirga: 'KASIRGA!', sound: 'Ses', freeDesc: 'Sonsuz akın. Ne kadar dayanabilirsin?',
     careerHint: 'Bir bölüm seç', newThreat: 'YENİ TEHDİT', n_bal: 'Kül Balonu', n_dart: 'Kamikaze Dart', n_sub: 'Göl Füzesi', n_ghost: 'Hayalet Dron', monster: 'Van Gölü Canavarı!', ctrlPad: 'Sol çubuk: uç  ·  A / RT: ateş  ·  X / LT: kasırga  ·  Start: duraklat', warn: 'Savaş başlıklarını yere düşmeden vur!', regionNext: 'YENİ BÖLGE',
+    settings: 'Ayarlar', help: 'Nasıl Oynanır', langL: 'Dil', vib: 'Titreşim', notif: 'Bildirimler', on: 'Açık', off: 'Kapalı', rate: '★ Puan ver', share: 'Arkadaşına öner', shareWin: 'Paylaş', mail: 'Bize yaz', erase: 'Verilerimi sil', eraseSure: 'Emin misin? Bir daha dokun', erased: 'Bütün kayıtlar silindi', back: 'Geri', resetTips: 'Rehberi baştan göster', tipsReset: 'Rehber baştan gösterilecek', copied: 'Bağlantı panoya kopyalandı', version: 'Sürüm',
+    rateQ: 'Yel Kanadı hoşuna gitti mi?', rateT: 'Bir yıldız bile bize çok yardım eder.', suggest: 'Önerim var', later: 'Sonra',
+    shareTxt: 'Yel Kanadı: rüzgârı kanat yapıp gökyüzünü savunuyorum! Sen de dene:', shareWinTxt: 'Yel Kanadı\'nda {n}. bölümü geçtim! Sen de dene:',
+    helpTips: ['Savaş başlıkları yere düşerse Dünya Kalkanı azalır; önce onları vur.', 'GÜÇ + atışını güçlendirir, KALKAN bir darbeyi karşılar, CAN + can verir, DÜNYA + kalkanı onarır.', 'Kasırga ekrandaki bütün başlıkları siler; dolunca kullan.', 'Her 10. bölümde Kara Kale gelir: önce çekirdeğini vur.', 'Serbest Uçuş sonsuz akındır; Bölümler 1923 basamaktır.'],
     story: [
       'Bir sabah gökyüzü karardı. Ufuktan kara dronlar ve savaş başlıkları yükseldi.',
       'Alp, Ege kıyısındaki rüzgâr sahasına koştu. Beyaz türbinlerin arasında biri farklıydı: firuze renkli bir türbin.',
@@ -84,6 +90,10 @@ const L = {
     heroDown: 'Alp went down.', time: 'Time', power: 'POWER +', shield: 'SHIELD', heal: 'LIFE +', earthUp: 'EARTH +',
     spec: 'WHIRLWIND +', kasirga: 'WHIRLWIND!', sound: 'Sound', freeDesc: 'Endless raid. How long can you hold?',
     careerHint: 'Pick a level', newThreat: 'NEW THREAT', n_bal: 'Ash Balloon', n_dart: 'Kamikaze Dart', n_sub: 'Lake Missile', n_ghost: 'Ghost Drone', monster: 'The Lake Van Monster!', ctrlPad: 'Left stick: fly  ·  A / RT: fire  ·  X / LT: whirlwind  ·  Start: pause', warn: 'Hit the warheads before they reach the ground!', regionNext: 'NEW REGION',
+    settings: 'Settings', help: 'How to Play', langL: 'Language', vib: 'Vibration', notif: 'Notifications', on: 'On', off: 'Off', rate: '★ Rate us', share: 'Tell a friend', shareWin: 'Share', mail: 'Write to us', erase: 'Delete my data', eraseSure: 'Sure? Tap again', erased: 'All saves deleted', back: 'Back', resetTips: 'Show the guide again', tipsReset: 'The guide will be shown again', copied: 'Link copied to clipboard', version: 'Version',
+    rateQ: 'Enjoying Yel Kanadı?', rateT: 'Even one star helps us a lot.', suggest: 'I have a suggestion', later: 'Later',
+    shareTxt: 'Yel Kanadı: I turn the wind into wings and defend the sky! Try it:', shareWinTxt: 'I cleared level {n} in Yel Kanadı! Try it:',
+    helpTips: ['If warheads hit the ground the Earth Shield drops; shoot them first.', 'POWER + boosts your shots, SHIELD blocks one hit, LIFE + heals, EARTH + repairs the shield.', 'The whirlwind clears every warhead on screen; use it when charged.', 'Every 10th level brings the Black Fortress: hit its core.', 'Free Flight is an endless raid; Levels are 1923 steps.'],
     story: [
       'One morning the sky went dark. Black drones and warheads rose over the horizon.',
       'Alp ran to the wind farm on the Aegean coast. Among the white turbines, one was different: a turquoise turbine.',
@@ -542,6 +552,80 @@ function ensureAudio() {
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = save.sound ? 0.5 : 0; master.connect(AC.destination); musicT = AC.currentTime + 0.1; } catch (e) { AC = null; }
 }
 function setSound(on) { save.sound = on; persist(); if (master) master.gain.value = on ? 0.5 : 0; }
+
+/* ---------------- Ayarlar, Nasıl Oynanır, Puan, Paylaş, Bize yaz, Verilerimi sil (Mr. Anduv! standardı) ---------------- */
+let overlay = null, eraseArm = 0, noteMsg = null;
+function setLang(l) { lang = l === 'en' ? 'en' : 'tr'; save.lang = lang; persist(); try { document.documentElement.lang = lang; } catch (e) {} }
+function openOverlay(k) { overlay = k; eraseArm = 0; navKey = ''; if (k === 'rate') { save.rateAsks = (save.rateAsks || 0) + 1; persist(); } }
+function closeOverlay() { overlay = null; eraseArm = 0; navKey = ''; }
+function note(m) { noteMsg = { m, t: 2.6 }; }
+function drawNote(dt) {
+  if (!noteMsg) return; noteMsg.t -= dt; if (noteMsg.t <= 0) { noteMsg = null; return; }
+  ctx.save(); ctx.globalAlpha = Math.min(1, noteMsg.t * 2); ctx.font = `700 20px ${FONT}`; const w = Math.max(320, ctx.measureText(noteMsg.m).width + 60);
+  ctx.fillStyle = 'rgba(8,18,30,.94)'; rr(ctx, W / 2 - w / 2, 22, w, 48, 14); ctx.fill(); ctx.strokeStyle = TURQ; ctx.lineWidth = 1.5; ctx.stroke();
+  txt(noteMsg.m, W / 2, 47, 20, '#eafffc', 'center', 700); ctx.restore();
+}
+function cap() { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() ? C : null; } catch (e) { return null; } }
+function platform() { const C = cap(); try { return C ? C.getPlatform() : (/Quest|OculusBrowser/.test(navigator.userAgent) ? 'quest' : 'web'); } catch (e) { return 'web'; } }
+function rateVar() { const C = cap(); return !!(C && C.Plugins && C.Plugins.InAppReview && /ios|android/.test(platform())); }
+function rateNow() { const C = cap(); save.rated = 1; persist(); try { C.Plugins.InAppReview.requestReview(); } catch (e) {} closeOverlay(); }
+function storeUrl() { return platform() === 'android' ? 'https://play.google.com/store/apps/details?id=com.anduv.yelkanadi' : 'https://emreanduv.github.io/'; }
+async function shareGame(level) {
+  const text = level ? t('shareWinTxt').replace('{n}', level) : t('shareTxt'), url = storeUrl(), title = 'Yel Kanadı';
+  try { const C = cap(); if (C && C.Plugins && C.Plugins.Share) { await C.Plugins.Share.share({ title, text, url, dialogTitle: title }); return; } } catch (e) { if (e && /cancel/i.test(String(e.message || e))) return; }
+  try { if (navigator.share) { await navigator.share({ title, text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); note(t('copied')); } catch (e) { note(url); }
+}
+function mailUs(konu) {
+  const body = `\n\n---\nYel Kanadı ${SURUM} · ${platform()} · ${navigator.userAgent.slice(0, 120)}\n${t('level')}: ${save.unlocked} · ${t('best')}: ${save.best} · ${lang}`;
+  location.href = 'mai' + 'lto:' + (window.FEEDBACK_MAIL || '') + '?subject=' + encodeURIComponent('Yel Kanadı ' + SURUM + (konu ? ' · ' + konu : '')) + '&body=' + encodeURIComponent(body);
+}
+function eraseData() {
+  if (!eraseArm) { eraseArm = 1; setTimeout(() => { eraseArm = 0; }, 4000); return; }
+  eraseArm = 0;
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  try { if (window.BildirimOrtak) BildirimOrtak.sil(); } catch (e) {}
+  const l = lang; save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0, lang: l, rateAsks: 0, rated: 0 }; persist(); setSound(true);
+  note(t('erased'));
+}
+function onOff(v) { return v ? t('on') : t('off'); }
+function drawOverlay(time) {
+  if (overlay === 'settings') {
+    const { x, y } = panel(760, 560);
+    txt(t('settings').toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US'), W / 2, y + 50, 34, '#eafffc', 'center', 900, TURQ);
+    const c1 = x + 50, c2 = x + 400, bw = 310, bh = 54;
+    button(c1, y + 96, bw, bh, `${t('langL')}: ${lang === 'tr' ? 'Türkçe' : 'English'}`, () => setLang(lang === 'tr' ? 'en' : 'tr'), { size: 20 });
+    button(c1, y + 162, bw, bh, `${t('sound')}: ${onOff(save.sound)}`, () => setSound(!save.sound), { size: 20 });
+    button(c1, y + 228, bw, bh, `${t('vib')}: ${onOff(!window.Titresim || Titresim.acik())}`, () => { if (window.Titresim) Titresim.ayarla(!Titresim.acik()); }, { size: 20 });
+    if (window.BildirimOrtak && BildirimOrtak.var()) button(c1, y + 294, bw, bh, `${t('notif')}: ${onOff(BildirimOrtak.acikMi())}`, () => BildirimOrtak.degistir(), { size: 20 });
+    button(c2, y + 96, bw, bh, t('help'), () => openOverlay('help'), { size: 20 });
+    if (rateVar()) button(c2, y + 162, bw, bh, t('rate'), rateNow, { size: 20 });
+    button(c2, y + (rateVar() ? 228 : 162), bw, bh, t('share'), () => shareGame(0), { size: 20 });
+    button(c2, y + (rateVar() ? 294 : 228), bw, bh, t('mail'), () => mailUs(''), { size: 20 });
+    button(c1, y + 380, bw, 50, eraseArm ? t('eraseSure') : t('erase'), eraseData, { size: 18 });
+    if (eraseArm) { ctx.strokeStyle = '#ff6a5a'; ctx.lineWidth = 2; rr(ctx, c1, y + 380, bw, 50, 14); ctx.stroke(); }
+    button(c2, y + 380, bw, 50, t('back'), closeOverlay, { primary: true, size: 22 });
+    txt(`${t('version')} ${SURUM}  ·  Bir Mr. Anduv! yapımıdır.`, W / 2, y + 500, 15, 'rgba(255,255,255,.6)', 'center', 700);
+  } else if (overlay === 'help') {
+    const { x, y } = panel(900, 620);
+    txt(t('help').toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US'), W / 2, y + 48, 32, '#eafffc', 'center', 900, TURQ);
+    let yy = y + 96;
+    const satir = (s, col) => { yy += 24 * wrapText(s, W / 2, yy, 800, 18, col || 'rgba(255,255,255,.88)', 24) + 8; };
+    satir(t('warn'), '#ffd27a');
+    t('helpTips').forEach(s => satir('• ' + s));
+    yy += 6; satir(t('ctrlTouch'), '#bff7ef'); satir(t('ctrlKb'), '#bff7ef'); satir(t('ctrlPad'), '#bff7ef');
+    button(x + 120, y + 540, 320, 54, t('resetTips'), () => { save.seenIntro = false; persist(); note(t('tipsReset')); }, { size: 19 });
+    button(x + 470, y + 540, 310, 54, t('back'), closeOverlay, { primary: true, size: 22 });
+  } else if (overlay === 'rate') {
+    const { x, y } = panel(620, 300);
+    txt(t('rateQ'), W / 2, y + 60, 30, '#eafffc', 'center', 900, TURQ);
+    txt(t('rateT'), W / 2, y + 104, 19, 'rgba(255,255,255,.8)', 'center', 600);
+    for (let i = 0; i < 5; i++) star(W / 2 - 100 + i * 50, y + 150, 18, '#ffd24a');
+    button(x + 30, y + 206, 180, 60, t('rate'), rateNow, { primary: true, size: 20 });
+    button(x + 220, y + 206, 200, 60, t('suggest'), () => { closeOverlay(); mailUs(lang === 'tr' ? 'Önerim var' : 'Suggestion'); }, { size: 18 });
+    button(x + 430, y + 206, 160, 60, t('later'), closeOverlay, { size: 20 });
+  }
+}
 function tone(f, dur, type, vol, when, f2) {
   if (!AC) return; const t0 = when || AC.currentTime;
   const o = AC.createOscillator(), g = AC.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
@@ -588,8 +672,9 @@ function musicTick() {
 const keys = {};
 addEventListener('keydown', e => {
   ensureAudio(); keys[e.code] = true;
+  if (overlay && (e.code === 'Escape' || e.code === 'Backspace')) { e.preventDefault(); closeOverlay(); return; }
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
-  const inMenu = !(screen === 'game' && G && G.state === 'play') && screen !== 'intro';
+  const inMenu = overlay || (!(screen === 'game' && G && G.state === 'play') && screen !== 'intro');
   if (inMenu && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', 'Tab'].includes(e.code)) { e.preventDefault(); navInput(e.code === 'Enter' ? 'a' : e.code === 'ArrowLeft' || e.code === 'ArrowUp' ? 'prev' : 'next'); return; }
   if (screen === 'game' && G) {
     if ((e.code === 'KeyP' || e.code === 'Escape') && G.state === 'play') { G.state = 'pause'; }
@@ -647,6 +732,7 @@ function pollPad() {
   if (Object.keys(pr).some(k => pr[k]) || ax || ay || st.rt) { ensureAudio(); isTouch = false; }
   // menü / duraklatma / sonuç
   const playing = screen === 'game' && G && G.state === 'play';
+  if (overlay) { if (pr.np) navInput('prev'); if (pr.nn) navInput('next'); if (pr.a) navInput('a'); if (pr.bb || pr.start) closeOverlay(); return; }
   if (screen === 'intro') { if (pr.a || pr.start) nextPanel(); if (pr.bb) { save.seenIntro = true; persist(); newGame('career', 1); } return; }
   if (!playing) {
     if (pr.np) navInput('prev'); if (pr.nn) navInput('next'); if (pr.a) navInput('a');
@@ -671,7 +757,7 @@ function button(x, y, w, h, label, fn, opt) {
 }
 
 /* ---------------- Oyun durumu ---------------- */
-let screen = 'lang', G = null, introPanel = 0, introT = 0, menuT = 0, toast = null;
+let screen = save.lang ? 'home' : 'lang', G = null, introPanel = 0, introT = 0, menuT = 0, toast = null;
 
 function newGame(mode, level) {
   const chap = mode === 'career' ? Math.floor((level - 1) / 10) : 0;
@@ -774,8 +860,8 @@ function special() {
 }
 function damagePlayer() {
   const p = G.p; if (p.inv > 0 || G.state !== 'play') return;
-  if (p.shield > 0) { p.shield = 0; p.inv = 1; explode(p.x, p.y, 0.8, '120,220,255'); sfx('hit'); return; }
-  p.hp--; p.inv = 2.2; p.pow = Math.max(1, p.pow - 1); G.shake = 0.5; G.flash = 0.35; explode(p.x, p.y - 10, 1, '47,227,207'); sfx('hit');
+  if (p.shield > 0) { p.shield = 0; p.inv = 1; explode(p.x, p.y, 0.8, '120,220,255'); sfx('hit'); if (window.Titresim) Titresim.orta(); return; }
+  p.hp--; p.inv = 2.2; p.pow = Math.max(1, p.pow - 1); G.shake = 0.5; G.flash = 0.35; explode(p.x, p.y - 10, 1, '47,227,207'); sfx('hit'); if (window.Titresim) Titresim.agir();
   if (p.hp <= 0) finish('over', 'hero');
 }
 function killEnemy(e) {
@@ -790,6 +876,10 @@ function killEnemy(e) {
 function finish(kind, why) {
   if (G.state === 'result') return;
   G.state = 'result'; G.res = { kind, why, stars: 0, t: 0 };
+  if (kind === 'clear' && window.BildirimOrtak) BildirimOrtak.basari();
+  if (window.Titresim) { if (kind === 'clear') Titresim.basari(); else Titresim.hata(); }
+  // Puan sorusu: yalnız anlamlı başarıdan sonra (ilk iki Kara Kale), en çok 2 kez, başarısızlıktan sonra asla
+  if (kind === 'clear' && G.mode === 'career' && (G.level === 10 || G.level === 30) && (save.rateAsks || 0) < 2 && !save.rated && rateVar()) G.rateAsk = true;
   if (G.mode === 'career' && kind === 'clear') {
     const st = G.earth >= 80 ? 3 : G.earth >= 50 ? 2 : 1; G.res.stars = st;
     save.stars[G.level] = Math.max(save.stars[G.level] || 0, st);
@@ -909,7 +999,7 @@ function update(dt) {
     if (B.dying > 0) {
       B.dying -= dt; B.y += 30 * dt;
       if (Math.random() < 0.4) explode(B.x + rnd(-180, 180), B.y + rnd(-80, 80), rnd(0.8, 1.6));
-      if (B.dying <= 0) { explode(B.x, B.y, 4); G.shake = 1; G.flash = 0.6; G.boss = null; G.bossDone = true; G.score += 5000; floatText(B.x, B.y, '+5000', '#ffe6a0'); G.banner = { text: t('bossDown'), sub: '', t: 2.5 }; if (G.mode === 'career') { G.clearing = true; G.clearT = 1.8; } else if (G.p.spec < 4) G.p.spec++; }
+      if (B.dying <= 0) { explode(B.x, B.y, 4); if (window.Titresim) Titresim.titret([120, 60, 160]); G.shake = 1; G.flash = 0.6; G.boss = null; G.bossDone = true; G.score += 5000; floatText(B.x, B.y, '+5000', '#ffe6a0'); G.banner = { text: t('bossDown'), sub: '', t: 2.5 }; if (G.mode === 'career') { G.clearing = true; G.clearT = 1.8; } else if (G.p.spec < 4) G.p.spec++; }
     } else {
       B.x = lerp(B.x, W - 290, Math.min(1, dt * 0.8)); B.y = 300 + Math.sin(B.t * 0.6) * 130;
       const enr = B.hp < B.max * 0.5 ? 0.65 : 1;
@@ -1176,11 +1266,13 @@ function drawTouch() {
 }
 function panel(w, h) { const x = W / 2 - w / 2, y = H / 2 - h / 2; ctx.fillStyle = 'rgba(3,8,16,.6)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = 'rgba(8,18,30,.92)'; rr(ctx, x, y, w, h, 22); ctx.fill(); ctx.strokeStyle = 'rgba(47,227,207,.6)'; ctx.lineWidth = 2; ctx.stroke(); return { x, y }; }
 function drawPause() {
-  const { x, y } = panel(460, 330);
+  const { x, y } = panel(460, 440);
   txt(t('paused'), W / 2, y + 60, 40, '#eafffc', 'center', 900, TURQ);
   button(x + 80, y + 110, 300, 64, t('resume'), () => { G.state = 'play'; }, { primary: true });
   button(x + 80, y + 186, 300, 56, t('menu'), goHome);
-  button(x + 80, y + 254, 300, 46, `${t('sound')}: ${save.sound ? (lang === 'tr' ? 'Açık' : 'On') : (lang === 'tr' ? 'Kapalı' : 'Off')}`, () => setSound(!save.sound), { size: 20 });
+  button(x + 80, y + 254, 300, 46, `${t('sound')}: ${save.sound ? t('on') : t('off')}`, () => setSound(!save.sound), { size: 20 });
+  button(x + 80, y + 310, 300, 46, t('settings'), () => openOverlay('settings'), { size: 20 });
+  button(x + 80, y + 366, 300, 46, t('help'), () => openOverlay('help'), { size: 20 });
 }
 function drawResult() {
   const r = G.res, a = Math.min(1, r.t * 2); ctx.globalAlpha = a;
@@ -1198,6 +1290,8 @@ function drawResult() {
     if (win && G.level < MAX_LEVEL) button(x + 300, y + 290, 220, 66, t('next') + ' ›', () => { const nl = G.level + 1; save.chapter = Math.floor((nl - 1) / 10); persist(); newGame('career', nl); }, { primary: true });
     else button(x + 300, y + 290, 220, 66, t('retry'), () => newGame(G.mode, G.level), { primary: true });
     button(x + 40, y + 290, 220, 66, t('menu'), goHome);
+    if (win) button(x + 200, y + 232, 160, 40, t('shareWin'), () => shareGame(G.mode === 'career' ? G.level : 0), { size: 18, r: 10 });
+    if (G.rateAsk && r.t > 1.2 && !overlay) { G.rateAsk = false; openOverlay('rate'); }
   }
   ctx.globalAlpha = 1;
 }
@@ -1216,8 +1310,8 @@ function drawLang(time) {
   drawMenuBg(time);
   drawHero(W / 2 + Math.sin(time * 0.8) * 30, 250 + Math.sin(time * 1.6) * 10, time, -0.1, 1, 1.4);
   txt('Dil seçin  ·  Choose language', W / 2, 400, 30, '#eafffc', 'center', 800, 'rgba(0,0,0,.6)');
-  button(W / 2 - 330, 450, 300, 84, 'Türkçe', () => { lang = 'tr'; screen = 'home'; }, { primary: true, size: 32 });
-  button(W / 2 + 30, 450, 300, 84, 'English', () => { lang = 'en'; screen = 'home'; }, { primary: true, size: 32 });
+  button(W / 2 - 330, 450, 300, 84, 'Türkçe', () => { setLang('tr'); screen = 'home'; }, { primary: true, size: 32 });
+  button(W / 2 + 30, 450, 300, 84, 'English', () => { setLang('en'); screen = 'home'; }, { primary: true, size: 32 });
   txt('Bir Mr. Anduv! yapımıdır.', W / 2, H - 30, 18, 'rgba(255,255,255,.85)', 'center', 700);
 }
 function drawHome(time) {
@@ -1260,8 +1354,10 @@ function drawHome(time) {
     }
   }
   txt('Bir Mr. Anduv! yapımıdır.', W / 2, H - 28, 18, 'rgba(255,255,255,.9)', 'center', 700, 'rgba(0,0,0,.7)');
-  button(W - 140, H - 52, 124, 38, (save.sound ? '♪ ' : '× ') + t('sound'), () => setSound(!save.sound), { size: 16, r: 10 });
-  button(16, H - 52, 90, 38, lang === 'tr' ? 'EN' : 'TR', () => { lang = lang === 'tr' ? 'en' : 'tr'; }, { size: 16, r: 10 });
+  button(W - 140, H - 52, 124, 38, (save.sound ? '♪\uFE0E ' : '× ') + t('sound'), () => setSound(!save.sound), { size: 16, r: 10 });
+  button(W - 340, H - 52, 188, 38, t('share'), () => shareGame(0), { size: 16, r: 10 });
+  button(16, H - 52, 150, 38, '⚙\uFE0E ' + t('settings'), () => openOverlay('settings'), { size: 16, r: 10 });
+  button(176, H - 52, 190, 38, '? ' + t('help'), () => openOverlay('help'), { size: 16, r: 10 });
 }
 function startCareer(lv) { if (lv === 1 && !save.seenIntro) { screen = 'intro'; introPanel = 0; introT = 0; } else newGame('career', lv); }
 function nextPanel() { if (introT < 0.35) return; introPanel++; introT = 0; if (introPanel >= 4) { save.seenIntro = true; persist(); newGame('career', 1); } }
@@ -1318,9 +1414,11 @@ function frame(now) {
     else if (screen === 'home') drawHome(clock);
     else if (screen === 'intro') drawIntro(clock, dt);
     else if (screen === 'game' && G) drawGame(clock);
+    if (overlay) { UI = []; drawOverlay(clock); }
+    drawNote(dt);
   } catch (err) { console.error(err); }
   ctx.restore();
-  const nk = screen + (G ? G.state : '') + (screen === 'home' ? save.tab : '');
+  const nk = screen + (G ? G.state : '') + (screen === 'home' ? save.tab : '') + (overlay || '');
   if (nk !== navKey) { navKey = nk; let pi = UI.findIndex(b => b.primary); if (pi < 0) pi = UI.findIndex(b => b.active); focusIdx = pi >= 0 ? pi : 0; if (screen === 'home' && save.tab === 1) { const ai = UI.findIndex((b, i) => i > 1 && b.active); if (ai >= 0) focusIdx = ai; } }
   if (focusIdx >= UI.length) focusIdx = 0;
   pollPad();
@@ -1334,5 +1432,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 </script>
+<script src="iletisim.js"></script><script src="bildirim-ortak.js"></script><script src="bildirim-paket.js"></script>
+<script>/* Ekran uyanık kalsın (web, PWA, VR tarayıcı): dokunulmasa da kararmasın */(function(){var k=null;function al(){try{if(!k&&navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(x){k=x;x.addEventListener('release',function(){k=null;});}).catch(function(){});}catch(e){}}['pointerdown','keydown','touchend'].forEach(function(e){addEventListener(e,al,{passive:true});});document.addEventListener('visibilitychange',al);al();})();</script>
 </body>
 </html>
