@@ -1,3 +1,6 @@
+### Fiyat ve Tam Sürüm
+- **Fiyat ve Tam Sürüm (Emre'nin kuralı, 17 Kasım 2026; teyit 30 Kasım 2026; evrenin bütün ürünleri):** Yaşam Rehberi ve Nutuk Salonu hariç her ürün 1,99 $; ücretsiz indirme + oyun içinde Tam Sürüm. Bütün mağazalarda aynı düzen: insanlar indirip dener, ilk bölüm sonuna kadar oynanır, devamı için oyun içinde tek seferlik **Tam Sürüm 1,99 $** (Apple IAP / Google Play Billing / Steam / Meta; "Satın alımı geri yükle" düğmesi; kilit ekranı kibar, oyunun ortasında değil bölüm sonunda). Yaşam Rehberi ve Nutuk Salonu tamamen ücretsizdir, kilit yoktur. Repoların public olması fiyatı değiştirmez. Raporlarda ve mesajlarda "fiyat 0" gibi yanlış anlaşılacak ifade kullanılmaz. Gelişim Defteri G70.
+
 
 ### Oyunun dünyasından bildirim (Emre'nin kuralı, 28 Kasım 2026; bütün oyun ve uygulamalar)
 Kervan Yolu'nun "İç Anadolu: temel betonu dökülecek. Ankraj kafesi gecikirse beton ekibi boşa bekler. Yük seni bekliyor." bildirimi örnek alınır: her oyun ve uygulama, kapandıktan sonra **kendi dünyasından** kısa, gerçekçi haberler bırakır. Gelişim Defteri G109.
