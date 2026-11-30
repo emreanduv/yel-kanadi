@@ -10,7 +10,6 @@
 		"allowMixedContent": false
 	},
 	"packageClassList": [
-		"InAppReviewPlugin",
 		"HapticsPlugin",
 		"LocalNotificationsPlugin",
 		"SharePlugin"

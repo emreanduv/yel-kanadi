@@ -51,6 +51,32 @@ addEventListener('resize', resize);
 const SAVE_KEY = 'yelkanadi_v1';
 let save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0, lang: null, rateAsks: 0, rated: 0 };
 const SURUM = '1.0.0';
+/* ---------------- Tam Sürüm (ilk bölge ücretsiz; devamı tek seferlik 1,99 $) ---------------- */
+const FREE_LEVELS = 10, PRODUCT = 'com.anduv.yelkanadi.tamsurum';
+let fullPrice = '', fullMsg = '', fullBusy = false;
+const kilitli = lv => !save.full && lv > FREE_LEVELS;
+function IAP() { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.NativePurchases ? C.Plugins.NativePurchases : null; } catch (e) { return null; } }
+function grantFull() { save.full = 1; persist(); fullMsg = ''; fullBusy = false; if (overlay === 'full') closeOverlay(); note(t('fullOk')); sfx('win'); }
+function openFull() { fullMsg = ''; fullBusy = false; openOverlay('full'); loadPrice(); }
+async function loadPrice() { const P = IAP(); if (!P) return; try { const r = await P.getProducts({ productIdentifiers: [PRODUCT], productType: 'inapp' }); const pr = r && r.products && r.products[0]; if (pr) fullPrice = pr.priceString || ''; } catch (e) {} }
+async function buyFull() {
+  const P = IAP(); if (!P) { fullMsg = t('noStore'); return; } if (fullBusy) return;
+  fullBusy = true; fullMsg = t('buying');
+  try { const r = await P.purchaseProduct({ productIdentifier: PRODUCT, productType: 'inapp', quantity: 1 }); if (r && r.transactionId) { grantFull(); return; } fullMsg = t('buyFail'); }
+  catch (e) { fullMsg = /cancel/i.test(String(e && (e.message || e))) ? '' : t('buyFail'); }
+  fullBusy = false;
+}
+async function restoreFull(loud) {
+  const P = IAP(); if (!P) { if (loud) { fullMsg = t('noStore'); note(t('noStore')); } return; }
+  try {
+    if (loud) { fullBusy = true; fullMsg = t('buying'); try { await P.restorePurchases(); } catch (e) {} }
+    const r = await P.getPurchases({ productType: 'inapp' });
+    const ok = (r && r.purchases || []).some(p => p.productIdentifier === PRODUCT);
+    fullBusy = false;
+    if (ok) grantFull(); else if (loud) { fullMsg = t('noPurchase'); note(t('noPurchase')); }
+  } catch (e) { fullBusy = false; if (loud) fullMsg = t('buyFail'); }
+}
+setTimeout(() => { if (!save.full && IAP()) restoreFull(false); }, 2500);
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
@@ -68,6 +94,7 @@ const L = {
     heroDown: 'Alp düştü.', time: 'Süre', power: 'GÜÇ +', shield: 'KALKAN', heal: 'CAN +', earthUp: 'DÜNYA +',
     spec: 'KASIRGA +', kasirga: 'KASIRGA!', sound: 'Ses', freeDesc: 'Sonsuz akın. Ne kadar dayanabilirsin?',
     careerHint: 'Bir bölüm seç', newThreat: 'YENİ TEHDİT', n_bal: 'Kül Balonu', n_dart: 'Kamikaze Dart', n_sub: 'Göl Füzesi', n_ghost: 'Hayalet Dron', monster: 'Van Gölü Canavarı!', ctrlPad: 'Sol çubuk: uç  ·  A / RT: ateş  ·  X / LT: kasırga  ·  Start: duraklat', warn: 'Savaş başlıklarını yere düşmeden vur!', regionNext: 'YENİ BÖLGE',
+    fullT: 'Tam Sürüm', fullText: 'Ege bölgesinin 10 bölümü ve Kara Kale ücretsiz. Tam Sürüm tek seferlik ödemeyle hepsini açar.', fullList: ['1923 bölümün tamamı', 'Kapadokya, Pamukkale, Van Gölü, Ağrı, Issık Göl ve Altay', 'Serbest Uçuş\'ta bütün bölgeler', 'Reklam yok, abonelik yok'], fullBuy: 'Satın al', restore: 'Satın alımı geri yükle', notNow: 'Şimdi değil', noStore: 'Satın alma mağaza uygulamasında yapılır', buying: 'Mağazaya bağlanılıyor…', buyFail: 'Satın alma tamamlanmadı', noPurchase: 'Geri yüklenecek satın alım bulunamadı', fullOk: 'Tam Sürüm açıldı. İyi uçuşlar!', fullOn: 'Tam Sürüm açık', fullChip: 'Tam Sürüm', restoreS: 'Geri yükle',
     settings: 'Ayarlar', help: 'Nasıl Oynanır', langL: 'Dil', vib: 'Titreşim', notif: 'Bildirimler', on: 'Açık', off: 'Kapalı', rate: '★ Puan ver', share: 'Arkadaşına öner', shareWin: 'Paylaş', mail: 'Bize yaz', erase: 'Verilerimi sil', eraseSure: 'Emin misin? Bir daha dokun', erased: 'Bütün kayıtlar silindi', back: 'Geri', resetTips: 'Rehberi baştan göster', tipsReset: 'Rehber baştan gösterilecek', copied: 'Bağlantı panoya kopyalandı', version: 'Sürüm',
     rateQ: 'Yel Kanadı hoşuna gitti mi?', rateT: 'Bir yıldız bile bize çok yardım eder.', suggest: 'Önerim var', later: 'Sonra',
     shareTxt: 'Yel Kanadı: rüzgârı kanat yapıp gökyüzünü savunuyorum! Sen de dene:', shareWinTxt: 'Yel Kanadı\'nda {n}. bölümü geçtim! Sen de dene:',
@@ -90,6 +117,7 @@ const L = {
     heroDown: 'Alp went down.', time: 'Time', power: 'POWER +', shield: 'SHIELD', heal: 'LIFE +', earthUp: 'EARTH +',
     spec: 'WHIRLWIND +', kasirga: 'WHIRLWIND!', sound: 'Sound', freeDesc: 'Endless raid. How long can you hold?',
     careerHint: 'Pick a level', newThreat: 'NEW THREAT', n_bal: 'Ash Balloon', n_dart: 'Kamikaze Dart', n_sub: 'Lake Missile', n_ghost: 'Ghost Drone', monster: 'The Lake Van Monster!', ctrlPad: 'Left stick: fly  ·  A / RT: fire  ·  X / LT: whirlwind  ·  Start: pause', warn: 'Hit the warheads before they reach the ground!', regionNext: 'NEW REGION',
+    fullT: 'Full Version', fullText: 'The 10 Aegean levels and the Black Fortress are free. The Full Version unlocks everything with a one-time payment.', fullList: ['All 1923 levels', 'Cappadocia, Pamukkale, Lake Van, Ararat, Issyk-Kul and Altai', 'Every region in Free Flight', 'No ads, no subscription'], fullBuy: 'Buy', restore: 'Restore purchase', notNow: 'Not now', noStore: 'Purchases are made in the store app', buying: 'Connecting to the store…', buyFail: 'Purchase not completed', noPurchase: 'No purchase found to restore', fullOk: 'Full Version unlocked. Fly safe!', fullOn: 'Full Version active', fullChip: 'Full Version', restoreS: 'Restore',
     settings: 'Settings', help: 'How to Play', langL: 'Language', vib: 'Vibration', notif: 'Notifications', on: 'On', off: 'Off', rate: '★ Rate us', share: 'Tell a friend', shareWin: 'Share', mail: 'Write to us', erase: 'Delete my data', eraseSure: 'Sure? Tap again', erased: 'All saves deleted', back: 'Back', resetTips: 'Show the guide again', tipsReset: 'The guide will be shown again', copied: 'Link copied to clipboard', version: 'Version',
     rateQ: 'Enjoying Yel Kanadı?', rateT: 'Even one star helps us a lot.', suggest: 'I have a suggestion', later: 'Later',
     shareTxt: 'Yel Kanadı: I turn the wind into wings and defend the sky! Try it:', shareWinTxt: 'I cleared level {n} in Yel Kanadı! Try it:',
@@ -585,13 +613,13 @@ function eraseData() {
   eraseArm = 0;
   try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   try { if (window.BildirimOrtak) BildirimOrtak.sil(); } catch (e) {}
-  const l = lang; save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0, lang: l, rateAsks: 0, rated: 0 }; persist(); setSound(true);
+  const l = lang; save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0, lang: l, rateAsks: 0, rated: 0, full: save.full ? 1 : 0 }; persist(); setSound(true);
   note(t('erased'));
 }
 function onOff(v) { return v ? t('on') : t('off'); }
 function drawOverlay(time) {
   if (overlay === 'settings') {
-    const { x, y } = panel(760, 560);
+    const { x, y } = panel(760, 580);
     txt(t('settings').toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US'), W / 2, y + 50, 34, '#eafffc', 'center', 900, TURQ);
     const c1 = x + 50, c2 = x + 400, bw = 310, bh = 54;
     button(c1, y + 96, bw, bh, `${t('langL')}: ${lang === 'tr' ? 'Türkçe' : 'English'}`, () => setLang(lang === 'tr' ? 'en' : 'tr'), { size: 20 });
@@ -602,10 +630,21 @@ function drawOverlay(time) {
     if (rateVar()) button(c2, y + 162, bw, bh, t('rate'), rateNow, { size: 20 });
     button(c2, y + (rateVar() ? 228 : 162), bw, bh, t('share'), () => shareGame(0), { size: 20 });
     button(c2, y + (rateVar() ? 294 : 228), bw, bh, t('mail'), () => mailUs(''), { size: 20 });
-    button(c1, y + 380, bw, 50, eraseArm ? t('eraseSure') : t('erase'), eraseData, { size: 18 });
-    if (eraseArm) { ctx.strokeStyle = '#ff6a5a'; ctx.lineWidth = 2; rr(ctx, c1, y + 380, bw, 50, 14); ctx.stroke(); }
-    button(c2, y + 380, bw, 50, t('back'), closeOverlay, { primary: true, size: 22 });
-    txt(`${t('version')} ${SURUM}  ·  Bir Mr. Anduv! yapımıdır.`, W / 2, y + 500, 15, 'rgba(255,255,255,.6)', 'center', 700);
+    if (save.full) txt('★ ' + t('fullOn'), W / 2, y + 400, 19, '#ffd24a', 'center', 800);
+    else { button(c1, y + 374, bw, 50, '★ ' + t('fullChip'), openFull, { size: 18 }); button(c2, y + 374, bw, 50, t('restoreS'), () => restoreFull(true), { size: 18 }); }
+    button(c1, y + 440, bw, 50, eraseArm ? t('eraseSure') : t('erase'), eraseData, { size: 18 });
+    if (eraseArm) { ctx.strokeStyle = '#ff6a5a'; ctx.lineWidth = 2; rr(ctx, c1, y + 440, bw, 50, 14); ctx.stroke(); }
+    button(c2, y + 440, bw, 50, t('back'), closeOverlay, { primary: true, size: 22 });
+    txt(`${t('version')} ${SURUM}  ·  Bir Mr. Anduv! yapımıdır.`, W / 2, y + 528, 15, 'rgba(255,255,255,.6)', 'center', 700);
+  } else if (overlay === 'full') {
+    const { x, y } = panel(720, 520);
+    txt('★ ' + t('fullT').toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US'), W / 2, y + 52, 36, '#ffe39a', 'center', 900, '#ffb02a');
+    wrapText(t('fullText'), W / 2, y + 102, 600, 19, 'rgba(255,255,255,.88)', 26);
+    t('fullList').forEach((s, i) => txt('✓  ' + s, x + 120, y + 178 + i * 32, 19, '#bff7ef', 'left', 700));
+    button(x + 60, y + 344, 290, 62, t('fullBuy') + (fullPrice ? ' · ' + fullPrice : ''), buyFull, { primary: true, size: 22, disabled: fullBusy });
+    button(x + 370, y + 344, 290, 62, t('restore'), () => restoreFull(true), { size: 17, disabled: fullBusy });
+    button(x + 210, y + 420, 300, 52, t('notNow'), closeOverlay, { size: 18 });
+    if (fullMsg) txt(fullMsg, W / 2, y + 494, 16, '#ffd27a', 'center', 700);
   } else if (overlay === 'help') {
     const { x, y } = panel(900, 620);
     txt(t('help').toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US'), W / 2, y + 48, 32, '#eafffc', 'center', 900, TURQ);
@@ -903,6 +942,7 @@ function update(dt) {
 
   // bölge geçişi (serbest uçuş)
   if (G.mode === 'free') {
+    if (!save.full) while (G.t > G.nextRegion) G.nextRegion += 60;
     if (G.t > G.nextRegion && G.fade <= 0) { G.fade = 2; G.fadeTo = (G.bi + 1) % BIOMES.length; G.nextRegion += 60; }
     if (G.t > G.nextBoss && !G.boss) { spawnBoss(); G.nextBoss += 120; }
   }
@@ -1287,7 +1327,7 @@ function drawResult() {
   txt(`${t('earth')}: ${Math.round(G.earth)}%`, W / 2, y + 216, 18, 'rgba(255,255,255,.75)', 'center', 700);
   if (G.mode === 'free') txt(G.newBest ? t('newBest') : `${t('best')}: ${save.best.toLocaleString('tr-TR')}`, W / 2, y + 246, 20, G.newBest ? '#ffd24a' : 'rgba(255,255,255,.7)', 'center', 800);
   if (r.t > 0.6) {
-    if (win && G.level < MAX_LEVEL) button(x + 300, y + 290, 220, 66, t('next') + ' ›', () => { const nl = G.level + 1; save.chapter = Math.floor((nl - 1) / 10); persist(); newGame('career', nl); }, { primary: true });
+    if (win && G.level < MAX_LEVEL) button(x + 300, y + 290, 220, 66, t('next') + ' ›', () => { const nl = G.level + 1; if (kilitli(nl)) { goHome(); save.tab = 1; save.chapter = 1; persist(); openFull(); return; } save.chapter = Math.floor((nl - 1) / 10); persist(); newGame('career', nl); }, { primary: true });
     else button(x + 300, y + 290, 220, 66, t('retry'), () => newGame(G.mode, G.level), { primary: true });
     button(x + 40, y + 290, 220, 66, t('menu'), goHome);
     if (win) button(x + 200, y + 232, 160, 40, t('shareWin'), () => shareGame(G.mode === 'career' ? G.level : 0), { size: 18, r: 10 });
@@ -1344,10 +1384,12 @@ function drawHome(time) {
     const lo = c * 10 + 1, hi = Math.min(MAX_LEVEL, c * 10 + 10);
     txt(`${t('region')} ${c + 1} · ${regionName(c)}`, W / 2, 492, 26, '#eafffc', 'center', 800);
     txt(`${t('level')} ${lo}–${hi}  ·  ${t('badge').toLowerCase()}`, W / 2, 520, 15, 'rgba(255,255,255,.6)', 'center', 700);
+    if (!save.full && c > 0) button(W / 2 + 230, 478, 150, 40, '★ ' + t('fullChip'), openFull, { size: 15, r: 10 });
     const n = hi - lo + 1, bw = 78, gap = 10, x0 = W / 2 - (n * bw + (n - 1) * gap) / 2;
     for (let i = 0; i < n; i++) {
-      const lv = lo + i, open = lv <= save.unlocked, bx = x0 + i * (bw + gap), by = 548;
-      button(bx, by, bw, 78, open ? String(lv) : '', () => { if (!open) return; save.chapter = c; persist(); startCareer(lv); }, { disabled: !open, active: lv === save.unlocked, size: lv > 999 ? 20 : 26, r: 12 });
+      const lv = lo + i, open = lv <= save.unlocked, paid = open && kilitli(lv), bx = x0 + i * (bw + gap), by = 548;
+      button(bx, by, bw, 78, open ? String(lv) : '', () => { if (!open) return; save.chapter = c; persist(); if (paid) { openFull(); return; } startCareer(lv); }, { disabled: !open, active: lv === save.unlocked, size: lv > 999 ? 20 : 26, r: 12 });
+      if (paid) { ctx.fillStyle = '#ffd24a'; rr(ctx, bx + bw - 24, by + 4, 20, 16, 4); ctx.fill(); ctx.strokeStyle = '#ffd24a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(bx + bw - 14, by + 5, 5, Math.PI, 0); ctx.stroke(); }
       if (!open) { ctx.fillStyle = 'rgba(255,255,255,.35)'; rr(ctx, bx + bw / 2 - 10, by + 32, 20, 16, 3); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(bx + bw / 2, by + 32, 7, Math.PI, 0); ctx.stroke(); }
       else { const st = save.stars[lv] || 0; for (let k = 0; k < 3; k++) star(bx + bw / 2 - 18 + k * 18, by + 62, 7, k < st ? '#ffd24a' : 'rgba(255,255,255,.18)'); }
       if (lv % 10 === 0 && open) { ctx.fillStyle = '#ff6a4a'; ctx.beginPath(); ctx.arc(bx + bw - 10, by + 10, 5, 0, TAU); ctx.fill(); }

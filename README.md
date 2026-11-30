@@ -28,3 +28,12 @@ npx cap open android  # Android Studio → Generate Signed Bundle (.aab)
 2. Google Play (kapalı test → üretim)
 3. Steam (masaüstü sarmalayıcı)
 4. Meta Horizon (VR)
+
+## iOS derleme (komutsuz, Mac'te Xcode ile)
+Repo/zip doğrudan Xcode'da açılır: eklentilerin iOS kaynakları `ios/App/vendor` içinde, `node_modules` gerekmez.
+Eklenti eklenip `npx cap sync ios` çalıştırıldıktan sonra **mutlaka** `bash araclar/ios-vendor.sh` çalıştırılıp commit edilir.
+
+## Tam Sürüm (1,99 $)
+Mağazadan ücretsiz indirilir; Ege bölgesinin 10 bölümü (Kara Kale dahil) ve Ege'de Serbest Uçuş açıktır.
+Devamı tek seferlik Tam Sürüm ile açılır: `com.anduv.yelkanadi.tamsurum` (tüketilmeyen IAP). iOS'ta StoreKit 2,
+`AppDelegate.swift` içindeki `NativePurchasesPlugin` (Kervan Yolu'ndaki NativePurchases arayüzüyle aynı).

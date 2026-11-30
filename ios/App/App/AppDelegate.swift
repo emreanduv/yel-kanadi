@@ -106,3 +106,103 @@ final class SesKoruyucu: NSObject {
     }
 }
 // MARK: Mr. Anduv! ses koruyucu sonu
+
+// MARK: - Tam Sürüm (StoreKit 2) — Kervan Yolu'ndaki NativePurchases arayüzüyle aynı
+// Ürün: com.anduv.yelkanadi.tamsurum (tek seferlik, tüketilmeyen). Sunucu yok, veri gönderilmez.
+import StoreKit
+
+@objc(NativePurchasesPlugin)
+public class NativePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "NativePurchasesPlugin"
+    public let jsName = "NativePurchases"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "getProducts", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "purchaseProduct", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "restorePurchases", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getPurchases", returnType: CAPPluginReturnPromise)
+    ]
+    private var updates: Task<Void, Never>?
+
+    override public func load() {
+        updates = Task.detached {
+            for await result in Transaction.updates {
+                if case .verified(let t) = result { await t.finish() }
+            }
+        }
+    }
+
+    @objc func getProducts(_ call: CAPPluginCall) {
+        let ids = call.getArray("productIdentifiers", String.self) ?? []
+        Task {
+            do {
+                let ps = try await Product.products(for: ids)
+                call.resolve(["products": ps.map { p -> [String: Any] in
+                    ["identifier": p.id, "title": p.displayName, "description": p.description,
+                     "priceString": p.displayPrice, "price": NSDecimalNumber(decimal: p.price).doubleValue]
+                }])
+            } catch { call.reject(error.localizedDescription) }
+        }
+    }
+
+    @objc func purchaseProduct(_ call: CAPPluginCall) {
+        guard let id = call.getString("productIdentifier") else { call.reject("productIdentifier gerekli"); return }
+        Task {
+            do {
+                guard let p = try await Product.products(for: [id]).first else { call.reject("Ürün bulunamadı"); return }
+                let r = try await p.purchase()
+                switch r {
+                case .success(let v):
+                    switch v {
+                    case .verified(let t):
+                        await t.finish()
+                        call.resolve(["transactionId": String(t.id), "productIdentifier": t.productID])
+                    case .unverified(_, let e):
+                        call.reject("Doğrulanamadı: \(e.localizedDescription)")
+                    }
+                case .userCancelled: call.reject("cancelled")
+                case .pending: call.reject("pending")
+                @unknown default: call.reject("unknown")
+                }
+            } catch { call.reject(error.localizedDescription) }
+        }
+    }
+
+    @objc func restorePurchases(_ call: CAPPluginCall) {
+        Task { try? await AppStore.sync(); call.resolve() }
+    }
+
+    @objc func getPurchases(_ call: CAPPluginCall) {
+        Task {
+            var out: [[String: Any]] = []
+            for await r in Transaction.currentEntitlements {
+                if case .verified(let t) = r, t.revocationDate == nil {
+                    out.append(["productIdentifier": t.productID, "transactionId": String(t.id), "purchaseState": "PURCHASED"])
+                }
+            }
+            call.resolve(["purchases": out])
+        }
+    }
+}
+
+// Puan ver: Apple'ın kendi puanlama penceresi (eski in-app-review eklentisinin yerine, aynı JS adı)
+@objc(InAppReviewPlugin)
+public class InAppReviewPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "InAppReviewPlugin"
+    public let jsName = "InAppReview"
+    public let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)]
+    @objc func requestReview(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if let scene = UIApplication.shared.connectedScenes.first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
+                SKStoreReviewController.requestReview(in: scene)
+            }
+            call.resolve()
+        }
+    }
+}
+
+class MainViewController: CAPBridgeViewController {
+    override open func capacitorDidLoad() {
+        bridge?.registerPluginInstance(NativePurchasesPlugin())
+        bridge?.registerPluginInstance(InAppReviewPlugin())
+    }
+}
