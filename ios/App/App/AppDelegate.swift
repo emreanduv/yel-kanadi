@@ -179,6 +179,13 @@ public class NativePurchasesPlugin: CAPPlugin, CAPBridgedPlugin {
                     out.append(["productIdentifier": t.productID, "transactionId": String(t.id), "purchaseState": "PURCHASED"])
                 }
             }
+            // Oyun ilk günlerde ücretli (build 1) yayındaydı: o dönemde indirenler Tam Sürüm'ü zaten almış sayılır.
+            if #available(iOS 16.0, *), out.isEmpty {
+                if let r = try? await AppTransaction.shared, case .verified(let a) = r,
+                   a.environment == .production, a.originalAppVersion == "1" {
+                    out.append(["productIdentifier": "com.anduv.yelkanadi.tamsurum", "transactionId": "ilk-surum", "purchaseState": "PURCHASED"])
+                }
+            }
             call.resolve(["purchases": out])
         }
     }
