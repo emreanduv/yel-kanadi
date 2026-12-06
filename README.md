@@ -13,7 +13,7 @@ Yatay kaydırmalı uçuş ve atış oyunu. Alp, firuze türbinin gücüyle uçar
 ## Kimlik
 - Bundle / paket: `com.anduv.yelkanadi`
 - Sürüm: 1.0.0 (build 1)
-- Fiyat: 1,99 $ — reklam yok, uygulama içi satın alma yok, veri toplama yok
+- Fiyat: 1,99 $ (ücretsiz indirme + oyun içinde tek seferlik Tam Sürüm) — ilk 10 bölüm açık; reklam yok, veri toplama yok
 
 ## Güncelleme akışı
 ```bash
