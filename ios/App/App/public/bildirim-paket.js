@@ -25,3 +25,4 @@ BildirimOrtak.kur({
   kayitAnahtari: /^yelkanadi_v1$/,
   renk: { zemin: '#0f1a24', yazi: '#eaf6f6', vurgu: '#3fd0c9' }
 });
+if (window.Vitrin) /* Vitrin (P06): Diğer oyunlarımız */ Vitrin.kur({ urun: 'yelkanadi', dil: () => { try { return lang === 'en' ? 'en' : 'tr'; } catch (e) { return 'tr'; } }, renk: { zemin: '#0f1a24', yazi: '#eaf6f6', vurgu: '#3fd0c9' } });

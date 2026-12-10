@@ -50,7 +50,7 @@ addEventListener('resize', resize);
 /* ---------------- Kayıt ---------------- */
 const SAVE_KEY = 'yelkanadi_v1';
 let save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0, lang: null, rateAsks: 0, rated: 0 };
-const SURUM = '1.0.1';
+const SURUM = '1.0.2';
 /* ---------------- Tam Sürüm (ilk bölge ücretsiz; devamı tek seferlik 1,99 $) ---------------- */
 const FREE_LEVELS = 10, PRODUCT = 'com.anduv.yelkanadi.tamsurum';
 let fullPrice = '', fullMsg = '', fullBusy = false;
@@ -619,7 +619,7 @@ function eraseData() {
 function onOff(v) { return v ? t('on') : t('off'); }
 function drawOverlay(time) {
   if (overlay === 'settings') {
-    const { x, y } = panel(760, 580);
+    const VT = window.Vitrin && Vitrin.liste().length ? 66 : 0, { x, y } = panel(760, 580 + VT);
     txt(t('settings').toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US'), W / 2, y + 50, 34, '#eafffc', 'center', 900, TURQ);
     const c1 = x + 50, c2 = x + 400, bw = 310, bh = 54;
     button(c1, y + 96, bw, bh, `${t('langL')}: ${lang === 'tr' ? 'Türkçe' : 'English'}`, () => setLang(lang === 'tr' ? 'en' : 'tr'), { size: 20 });
@@ -630,12 +630,13 @@ function drawOverlay(time) {
     if (rateVar()) button(c2, y + 162, bw, bh, t('rate'), rateNow, { size: 20 });
     button(c2, y + (rateVar() ? 228 : 162), bw, bh, t('share'), () => shareGame(0), { size: 20 });
     button(c2, y + (rateVar() ? 294 : 228), bw, bh, t('mail'), () => mailUs(''), { size: 20 });
-    if (save.full) txt('★ ' + t('fullOn'), W / 2, y + 400, 19, '#ffd24a', 'center', 800);
-    else { button(c1, y + 374, bw, 50, '★ ' + t('fullChip'), openFull, { size: 18 }); button(c2, y + 374, bw, 50, t('restoreS'), () => restoreFull(true), { size: 18 }); }
-    button(c1, y + 440, bw, 50, eraseArm ? t('eraseSure') : t('erase'), eraseData, { size: 18 });
-    if (eraseArm) { ctx.strokeStyle = '#ff6a5a'; ctx.lineWidth = 2; rr(ctx, c1, y + 440, bw, 50, 14); ctx.stroke(); }
-    button(c2, y + 440, bw, 50, t('back'), closeOverlay, { primary: true, size: 22 });
-    txt(`${t('version')} ${SURUM}  ·  Bir Mr. Anduv! yapımıdır.`, W / 2, y + 528, 15, 'rgba(255,255,255,.6)', 'center', 700);
+    if (VT) button(c2, y + (rateVar() ? 360 : 294), bw, bh, Vitrin.yazi('satir'), () => Vitrin.ac(), { size: 20 });
+    if (save.full) txt('★ ' + t('fullOn'), W / 2, y + 400 + VT, 19, '#ffd24a', 'center', 800);
+    else { button(c1, y + 374 + VT, bw, 50, '★ ' + t('fullChip'), openFull, { size: 18 }); button(c2, y + 374 + VT, bw, 50, t('restoreS'), () => restoreFull(true), { size: 18 }); }
+    button(c1, y + 440 + VT, bw, 50, eraseArm ? t('eraseSure') : t('erase'), eraseData, { size: 18 });
+    if (eraseArm) { ctx.strokeStyle = '#ff6a5a'; ctx.lineWidth = 2; rr(ctx, c1, y + 440 + VT, bw, 50, 14); ctx.stroke(); }
+    button(c2, y + 440 + VT, bw, 50, t('back'), closeOverlay, { primary: true, size: 22 });
+    txt(`${t('version')} ${SURUM}  ·  Bir Mr. Anduv! yapımıdır.`, W / 2, y + 528 + VT, 15, 'rgba(255,255,255,.6)', 'center', 700);
   } else if (overlay === 'full') {
     const { x, y } = panel(720, 520);
     txt('★ ' + t('fullT').toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US'), W / 2, y + 52, 36, '#ffe39a', 'center', 900, '#ffb02a');
@@ -1474,7 +1475,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 </script>
-<script src="iletisim.js"></script><script src="bildirim-ortak.js"></script><script src="bildirim-paket.js"></script>
+<script src="iletisim.js"></script><script src="bildirim-ortak.js"></script><script src="vitrin.js"></script><script src="bildirim-paket.js"></script>
 <script>/* Ekran uyanık kalsın (web, PWA, VR tarayıcı): dokunulmasa da kararmasın */(function(){var k=null;function al(){try{if(!k&&navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(x){k=x;x.addEventListener('release',function(){k=null;});}).catch(function(){});}catch(e){}}['pointerdown','keydown','touchend'].forEach(function(e){addEventListener(e,al,{passive:true});});document.addEventListener('visibilitychange',al);al();})();</script>
 </body>
 </html>
