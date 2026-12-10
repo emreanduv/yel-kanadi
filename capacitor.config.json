@@ -3,6 +3,15 @@
   "appName": "Yel Kanadı",
   "webDir": "www",
   "backgroundColor": "#04060c",
-  "ios": { "contentInset": "never" },
-  "android": { "allowMixedContent": false }
+  "ios": {
+    "contentInset": "never",
+    "includePlugins": [
+      "@capacitor/haptics",
+      "@capacitor/local-notifications",
+      "@capacitor/share"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
 }

@@ -19,8 +19,6 @@ jobs:
       - name: Bağımlılıklar
         run: npm ci
 
-      - name: In-App Review SPM paketi
-        run: bash araclar/iar-spm.sh
 
       - name: Capacitor iOS senkron
         run: npx cap sync ios

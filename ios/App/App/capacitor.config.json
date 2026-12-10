@@ -4,13 +4,17 @@
 	"webDir": "www",
 	"backgroundColor": "#04060c",
 	"ios": {
-		"contentInset": "never"
+		"contentInset": "never",
+		"includePlugins": [
+			"@capacitor/haptics",
+			"@capacitor/local-notifications",
+			"@capacitor/share"
+		]
 	},
 	"android": {
 		"allowMixedContent": false
 	},
 	"packageClassList": [
-		"InAppReviewPlugin",
 		"HapticsPlugin",
 		"LocalNotificationsPlugin",
 		"SharePlugin"
