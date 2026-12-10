@@ -13,7 +13,7 @@ import PackageDescription
 
 let package = Package(
     name: "CapacitorCommunityInAppReview",
-    platforms: [.iOS(.v13)],
+    platforms: [.iOS(.v15)],
     products: [
         .library(name: "CapacitorCommunityInAppReview", targets: ["InAppReviewPlugin"])
     ],
