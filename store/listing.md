@@ -13,6 +13,7 @@
 
 **TestFlight test kullanıcıları:** emreanduv@hotmail.com, zeynepbayramcavus@icloud.com, mbayramcavus@icloud.com, mebayramcavus@icloud.com
 **Google Play test kullanıcıları:** emreanduvart@gmail.com, muhammettanir1@gmail.com, melikebayramcavus@gmail.com
+**Google Play (12 Aralık 2026):** uygulama açıldı; dahili test yayında (1.0.3, kod 3, "Mr. Anduv! Testçiler"); kapalı test Alpha → Google Grubu `testers-community@googlegroups.com`, 178 ülke, incelemeye gönderildi. Tam Sürüm `com.anduv.yelkanadi.tamsurum` 1,99 $ etkin. Üretim için 12 testçiyle 14 gün kapalı test şartı.
 **Meta Horizon test daveti:** emreanduv@hotmail.com
 
 ---
