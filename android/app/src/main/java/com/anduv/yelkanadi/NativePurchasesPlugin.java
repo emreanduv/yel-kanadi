@@ -40,6 +40,7 @@ public class NativePurchasesPlugin extends Plugin implements PurchasesUpdatedLis
             client = BillingClient.newBuilder(getContext())
                 .setListener(this)
                 .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+                .enableAutoServiceReconnection()
                 .build();
         }
         synchronized (waiting) {
@@ -70,7 +71,8 @@ public class NativePurchasesPlugin extends Plugin implements PurchasesUpdatedLis
                     for (Object o : ids.toList()) ps.add(QueryProductDetailsParams.Product.newBuilder()
                         .setProductId(String.valueOf(o)).setProductType(BillingClient.ProductType.INAPP).build());
                 } catch (Exception e) { call.reject("productIdentifiers"); return; }
-                client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(ps).build(), (res, list) -> {
+                client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(ps).build(), (res, result) -> {
+                    List<ProductDetails> list = result != null ? result.getProductDetailsList() : null;
                     JSArray out = new JSArray();
                     if (list != null) for (ProductDetails d : list) {
                         JSObject p = new JSObject();
@@ -100,7 +102,8 @@ public class NativePurchasesPlugin extends Plugin implements PurchasesUpdatedLis
             public void run() {
                 List<QueryProductDetailsParams.Product> ps = new ArrayList<>();
                 ps.add(QueryProductDetailsParams.Product.newBuilder().setProductId(id).setProductType(BillingClient.ProductType.INAPP).build());
-                client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(ps).build(), (res, list) -> {
+                client.queryProductDetailsAsync(QueryProductDetailsParams.newBuilder().setProductList(ps).build(), (res, result) -> {
+                    List<ProductDetails> list = result != null ? result.getProductDetailsList() : null;
                     if (list == null || list.isEmpty()) { call.reject("Ürün bulunamadı"); return; }
                     List<BillingFlowParams.ProductDetailsParams> pd = new ArrayList<>();
                     pd.add(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(list.get(0)).build());
