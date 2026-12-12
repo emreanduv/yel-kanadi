@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<script src="ses-kurtarici.js"></script><script src="titresim.js"></script>
+<script src="ses-kurtarici.js"></script><script src="titresim.js"></script><script src="ornek-ses.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Yel Kanadı</title>
@@ -95,7 +95,7 @@ const L = {
     spec: 'KASIRGA +', kasirga: 'KASIRGA!', sound: 'Ses', freeDesc: 'Sonsuz akın. Ne kadar dayanabilirsin?',
     careerHint: 'Bir bölüm seç', newThreat: 'YENİ TEHDİT', n_bal: 'Kül Balonu', n_dart: 'Kamikaze Dart', n_sub: 'Göl Füzesi', n_ghost: 'Hayalet Dron', monster: 'Van Gölü Canavarı!', ctrlPad: 'Sol çubuk: uç  ·  A / RT: ateş  ·  X / LT: kasırga  ·  Start: duraklat', warn: 'Savaş başlıklarını yere düşmeden vur!', regionNext: 'YENİ BÖLGE',
     fullT: 'Tam Sürüm', fullText: 'Ege bölgesinin 10 bölümü ve Kara Kale ücretsiz. Tam Sürüm tek seferlik ödemeyle hepsini açar.', fullList: ['1923 bölümün tamamı', 'Kapadokya, Pamukkale, Van Gölü, Ağrı, Issık Göl ve Altay', 'Serbest Uçuş\'ta bütün bölgeler', 'Reklam yok, abonelik yok'], fullBuy: 'Satın al', restore: 'Satın alımı geri yükle', notNow: 'Şimdi değil', noStore: 'Satın alma mağaza uygulamasında yapılır', buying: 'Mağazaya bağlanılıyor…', buyFail: 'Satın alma tamamlanmadı', noPurchase: 'Geri yüklenecek satın alım bulunamadı', fullOk: 'Tam Sürüm açıldı. İyi uçuşlar!', fullOn: 'Tam Sürüm açık', fullChip: 'Tam Sürüm', restoreS: 'Geri yükle',
-    settings: 'Ayarlar', help: 'Nasıl Oynanır', langL: 'Dil', vib: 'Titreşim', notif: 'Bildirimler', on: 'Açık', off: 'Kapalı', rate: '★ Puan ver', share: 'Arkadaşına öner', shareWin: 'Paylaş', mail: 'Bize yaz', erase: 'Verilerimi sil', eraseSure: 'Emin misin? Bir daha dokun', erased: 'Bütün kayıtlar silindi', back: 'Geri', resetTips: 'Rehberi baştan göster', tipsReset: 'Rehber baştan gösterilecek', copied: 'Bağlantı panoya kopyalandı', version: 'Sürüm',
+    settings: 'Ayarlar', lisans: 'Lisanslar ve kaynaklar: ses efektleri OpenGameArt CC0 (Kenney, rubberduck); yazı tipleri SIL OFL; müzik ve çizimler bizim.', help: 'Nasıl Oynanır', langL: 'Dil', vib: 'Titreşim', notif: 'Bildirimler', on: 'Açık', off: 'Kapalı', rate: '★ Puan ver', share: 'Arkadaşına öner', shareWin: 'Paylaş', mail: 'Bize yaz', erase: 'Verilerimi sil', eraseSure: 'Emin misin? Bir daha dokun', erased: 'Bütün kayıtlar silindi', back: 'Geri', resetTips: 'Rehberi baştan göster', tipsReset: 'Rehber baştan gösterilecek', copied: 'Bağlantı panoya kopyalandı', version: 'Sürüm',
     rateQ: 'Yel Kanadı hoşuna gitti mi?', rateT: 'Bir yıldız bile bize çok yardım eder.', suggest: 'Önerim var', later: 'Sonra',
     shareTxt: 'Yel Kanadı: rüzgârı kanat yapıp gökyüzünü savunuyorum! Sen de dene:', shareWinTxt: 'Yel Kanadı\'nda {n}. bölümü geçtim! Sen de dene:',
     helpTips: ['Savaş başlıkları yere düşerse Dünya Kalkanı azalır; önce onları vur.', 'GÜÇ + atışını güçlendirir, KALKAN bir darbeyi karşılar, CAN + can verir, DÜNYA + kalkanı onarır.', 'Kasırga ekrandaki bütün başlıkları siler; dolunca kullan.', 'Her 10. bölümde Kara Kale gelir: önce çekirdeğini vur.', 'Serbest Uçuş sonsuz akındır; Bölümler 1923 basamaktır.'],
@@ -118,7 +118,7 @@ const L = {
     spec: 'WHIRLWIND +', kasirga: 'WHIRLWIND!', sound: 'Sound', freeDesc: 'Endless raid. How long can you hold?',
     careerHint: 'Pick a level', newThreat: 'NEW THREAT', n_bal: 'Ash Balloon', n_dart: 'Kamikaze Dart', n_sub: 'Lake Missile', n_ghost: 'Ghost Drone', monster: 'The Lake Van Monster!', ctrlPad: 'Left stick: fly  ·  A / RT: fire  ·  X / LT: whirlwind  ·  Start: pause', warn: 'Hit the warheads before they reach the ground!', regionNext: 'NEW REGION',
     fullT: 'Full Version', fullText: 'The 10 Aegean levels and the Black Fortress are free. The Full Version unlocks everything with a one-time payment.', fullList: ['All 1923 levels', 'Cappadocia, Pamukkale, Lake Van, Ararat, Issyk-Kul and Altai', 'Every region in Free Flight', 'No ads, no subscription'], fullBuy: 'Buy', restore: 'Restore purchase', notNow: 'Not now', noStore: 'Purchases are made in the store app', buying: 'Connecting to the store…', buyFail: 'Purchase not completed', noPurchase: 'No purchase found to restore', fullOk: 'Full Version unlocked. Fly safe!', fullOn: 'Full Version active', fullChip: 'Full Version', restoreS: 'Restore',
-    settings: 'Settings', help: 'How to Play', langL: 'Language', vib: 'Vibration', notif: 'Notifications', on: 'On', off: 'Off', rate: '★ Rate us', share: 'Tell a friend', shareWin: 'Share', mail: 'Write to us', erase: 'Delete my data', eraseSure: 'Sure? Tap again', erased: 'All saves deleted', back: 'Back', resetTips: 'Show the guide again', tipsReset: 'The guide will be shown again', copied: 'Link copied to clipboard', version: 'Version',
+    settings: 'Settings', lisans: 'Licences and sources: sound effects OpenGameArt CC0 (Kenney, rubberduck); fonts SIL OFL; music and art are our own.', help: 'How to Play', langL: 'Language', vib: 'Vibration', notif: 'Notifications', on: 'On', off: 'Off', rate: '★ Rate us', share: 'Tell a friend', shareWin: 'Share', mail: 'Write to us', erase: 'Delete my data', eraseSure: 'Sure? Tap again', erased: 'All saves deleted', back: 'Back', resetTips: 'Show the guide again', tipsReset: 'The guide will be shown again', copied: 'Link copied to clipboard', version: 'Version',
     rateQ: 'Enjoying Yel Kanadı?', rateT: 'Even one star helps us a lot.', suggest: 'I have a suggestion', later: 'Later',
     shareTxt: 'Yel Kanadı: I turn the wind into wings and defend the sky! Try it:', shareWinTxt: 'I cleared level {n} in Yel Kanadı! Try it:',
     helpTips: ['If warheads hit the ground the Earth Shield drops; shoot them first.', 'POWER + boosts your shots, SHIELD blocks one hit, LIFE + heals, EARTH + repairs the shield.', 'The whirlwind clears every warhead on screen; use it when charged.', 'Every 10th level brings the Black Fortress: hit its core.', 'Free Flight is an endless raid; Levels are 1923 steps.'],
@@ -577,7 +577,11 @@ function drawMonster(m) {
 let AC = null, master = null, musicT = 0, musicStep = 0;
 function ensureAudio() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
-  try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = save.sound ? 0.5 : 0; master.connect(AC.destination); musicT = AC.currentTime + 0.1; } catch (e) { AC = null; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = save.sound ? 0.5 : 0; master.connect(AC.destination); musicT = AC.currentTime + 0.1; 
+    /* G127 (12 Ara 2026): gerçek ses kaydı (CC0, sesler/LISANSLAR-SES.md); dosya yoksa eski sentez sesler çalar */
+    if (window.OrnekSes) OrnekSes.kur({ ac: () => AC, sfx: () => master, muzik: () => master, kok: 'sesler/', uzanti: '.ses',
+      takim: { atis: ['atis1', 'atis2', 'atis3'], patlama: ['patlama'], buyuk: ['patlama', 'carpma1'], vurus: ['vurus1', 'vurus2', 'vurus3'], topla: ['topla1', 'topla2'], ozel: ['ozel'], tik: ['tik1'] } });
+  } catch (e) { AC = null; }
 }
 function setSound(on) { save.sound = on; persist(); if (master) master.gain.value = on ? 0.5 : 0; }
 
@@ -654,6 +658,7 @@ function drawOverlay(time) {
     satir(t('warn'), '#ffd27a');
     t('helpTips').forEach(s => satir('• ' + s));
     yy += 6; satir(t('ctrlTouch'), '#bff7ef'); satir(t('ctrlKb'), '#bff7ef'); satir(t('ctrlPad'), '#bff7ef');
+    wrapText(t('lisans'), W / 2, Math.max(yy + 4, y + 508), 820, 13, 'rgba(255,255,255,.55)', 17);
     button(x + 120, y + 540, 320, 54, t('resetTips'), () => { save.seenIntro = false; persist(); note(t('tipsReset')); }, { size: 19 });
     button(x + 470, y + 540, 310, 54, t('back'), closeOverlay, { primary: true, size: 22 });
   } else if (overlay === 'rate') {
@@ -683,6 +688,14 @@ function noise(dur, vol, freq) {
 let lastShot = 0;
 function sfx(k) {
   if (!AC || !save.sound) return;
+  const O = (ad, o) => window.OrnekSes && OrnekSes.cal(ad, o);
+  if (k === 'shoot') { if (AC.currentTime - lastShot < 0.09) return; if (O('atis', { ses: 0.28 })) { lastShot = AC.currentTime; return; } }
+  else if (k === 'boom') { if (O('patlama', { ses: 0.55 })) { tone(110, 0.35, 'sine', 0.12, 0, 40); return; } }
+  else if (k === 'big') { if (O('buyuk', { ses: 0.9 })) { O('patlama', { ses: 0.6 }); tone(70, 0.9, 'sine', 0.2, 0, 25); return; } }
+  else if (k === 'hit') { if (O('vurus', { ses: 0.6 })) return; }
+  else if (k === 'pick') { if (O('topla', { ses: 0.5 })) return; }
+  else if (k === 'special') { if (O('ozel', { ses: 0.6 })) { noise(0.8, 0.18, 2400); return; } }
+  else if (k === 'ui') { if (O('tik', { ses: 0.35 })) return; }
   if (k === 'shoot') { if (AC.currentTime - lastShot < 0.09) return; lastShot = AC.currentTime; tone(1200, 0.07, 'triangle', 0.05, 0, 700); }
   else if (k === 'boom') { noise(0.5, 0.35, 900); tone(110, 0.45, 'sine', 0.25, 0, 40); }
   else if (k === 'big') { noise(1.2, 0.5, 600); tone(70, 1.0, 'sine', 0.35, 0, 25); }
