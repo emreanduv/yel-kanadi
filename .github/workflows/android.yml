@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Sürüm adı (ör. 1.0.2)"
-        default: "1.0.2"
+        description: "Sürüm adı (ör. 1.0.3)"
+        default: "1.0.3"
 permissions:
   contents: write
 jobs:
@@ -19,7 +19,7 @@ jobs:
         env: { FM: "${{ vars.FEEDBACK_MAIL }}" }
         run: printf "window.FEEDBACK_MAIL='%s';\n" "${FM:-emreanduvart@gmail.com}" > www/iletisim.js
       - name: Yayın öncesi kontrol (main dalı, özellikler eksiksiz, sürüm geri gitmiyor)
-        env: { SURUM: "${{ inputs.version_name || '1.0.2' }}" }
+        env: { SURUM: "${{ inputs.version_name || '1.0.3' }}" }
         run: bash araclar/yayin-kontrol.sh
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
@@ -35,18 +35,18 @@ jobs:
         working-directory: android
         env:
           VERSION_CODE: ${{ github.run_number }}
-          VERSION_NAME: ${{ inputs.version_name || '1.0.2' }}
+          VERSION_NAME: ${{ inputs.version_name || '1.0.3' }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: yelkanadi
         run: chmod +x gradlew && ./gradlew bundleRelease --no-daemon
       - name: Paketi builds dalına koy
         run: |
-          OUT=yel-kanadi-${{ inputs.version_name || '1.0.2' }}-${{ github.run_number }}.aab
+          OUT=yel-kanadi-${{ inputs.version_name || '1.0.3' }}-${{ github.run_number }}.aab
           mkdir -p /tmp/b/android && cp android/app/build/outputs/bundle/release/app-release.aab /tmp/b/android/$OUT && cd /tmp/b
           git init -q -b builds && git config user.name "github-actions" && git config user.email "actions@github.com"
           git add . && git commit -qm "Android paketi $OUT"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" builds
       - uses: actions/upload-artifact@v4
         with:
-          name: yel-kanadi-${{ inputs.version_name || '1.0.2' }}-${{ github.run_number }}.aab
+          name: yel-kanadi-${{ inputs.version_name || '1.0.3' }}-${{ github.run_number }}.aab
           path: android/app/build/outputs/bundle/release/app-release.aab
