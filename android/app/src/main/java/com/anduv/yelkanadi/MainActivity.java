@@ -6,6 +6,7 @@ public class MainActivity extends BridgeActivity {
     // Ekran uyanık kalsın: oyun/uygulama açıkken dokunulmasa da kararmasın (uçuş sırasında)
     @Override
     public void onCreate(android.os.Bundle savedInstanceState) {
+        registerPlugin(NativePurchasesPlugin.class); // Tam Sürüm: Google Play Billing
         super.onCreate(savedInstanceState);
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
