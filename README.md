@@ -1,5 +1,13 @@
 # Yel Kanadı
 
+<!-- mr-anduv:bas -->
+> **Rüzgârla uç, gökyüzünü koru. iOS ve Android.**
+>
+> [App Store](https://apps.apple.com/tr/app/id6837797266) · [Gizlilik](https://emreanduv.github.io/yel-kanadi/gizlilik.html) · [Bütün oyunlarımız](https://emreanduv.github.io/)
+>
+> Fiyat: 1,99 $ (ücretsiz indirme + oyun içinde Tam Sürüm), reklamsız. *Bir Mr. Anduv! yapımıdır.*
+<!-- mr-anduv:son -->
+
 Bir Mr. Anduv! yapımıdır.
 
 Yatay kaydırmalı uçuş ve atış oyunu. Alp, firuze türbinin gücüyle uçar ve gökyüzünü kara dronlara ve savaş başlıklarına karşı savunur. 1923 bölüm, 7 bölge, Serbest Uçuş modu, dokunmatik/klavye/oyun kolu desteği.
