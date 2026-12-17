@@ -1,0 +1,2 @@
+- Play with your own music: when music is playing from another app, the game no longer stops it; the game's music goes quiet and sound effects mix in. Settings > My own music: Automatic or Always.
+- Mr. Anduv! FM updated: the radio stays quiet while your own music plays.
