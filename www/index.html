@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<script src="ses-kurtarici.js?v=5"></script><script src="titresim.js"></script><script src="ornek-ses.js"></script><script src="muzik/mranduv-fm.js"></script>
+<script src="ses-kurtarici.js?v=5"></script><script src="web-kilit.js"></script><script src="titresim.js"></script><script src="ornek-ses.js"></script><script src="muzik/mranduv-fm.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Yel Kanadı</title>
@@ -55,10 +55,13 @@ const SURUM = '1.0.6';
 const PRODUCT = 'com.anduv.yelkanadi.tamsurum';
 const freeLevels = () => { if (!save.sinir23) { save.sinir23 = 23 * Math.max(1, Math.ceil((save.unlocked || 1) / 23)); persist(); } return save.sinir23; };
 let fullPrice = '', fullMsg = '', fullBusy = false;
-const kilitli = lv => !save.full && lv > freeLevels();
+/* Kilit yalnız mağaza uygulamasında (iOS/Android) ve başka bilgisayardaki web sürümünde (ortak/web-kilit.js);
+   MrAnduvOS, Steam/masaüstü ve Quest'te oyun tam açıktır. */
+const SATIS = () => { try { const p = window.Capacitor && Capacitor.getPlatform && Capacitor.getPlatform(); if ((p === 'ios' || p === 'android') && !/OculusBrowser|Quest/i.test(navigator.userAgent || '')) return true; } catch (e) { /* */ } return !!(window.WebKilit && WebKilit.var()); };
+const kilitli = lv => SATIS() && !save.full && lv > freeLevels();
 function IAP() { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.NativePurchases ? C.Plugins.NativePurchases : null; } catch (e) { return null; } }
 function grantFull() { save.full = 1; persist(); fullMsg = ''; fullBusy = false; if (overlay === 'full') closeOverlay(); note(t('fullOk')); sfx('win'); }
-function openFull() { fullMsg = ''; fullBusy = false; openOverlay('full'); loadPrice(); }
+function openFull() { if (window.WebKilit && WebKilit.var()) { WebKilit.ac({ n: freeLevels(), dil: save.lang, ios: '6837797266' }); return; } fullMsg = ''; fullBusy = false; openOverlay('full'); loadPrice(); }
 async function loadPrice() { const P = IAP(); if (!P) return; try { const r = await P.getProducts({ productIdentifiers: [PRODUCT], productType: 'inapp' }); const pr = r && r.products && r.products[0]; if (pr) fullPrice = pr.priceString || ''; } catch (e) {} }
 async function buyFull() {
   const P = IAP(); if (!P) { fullMsg = t('noStore'); return; } if (fullBusy) return;
@@ -641,7 +644,7 @@ function drawOverlay(time) {
     button(c2, y + (rateVar() ? 294 : 228), bw, bh, t('mail'), () => mailUs(''), { size: 20 });
     if (VT) button(c2, y + (rateVar() ? 360 : 294), bw, bh, Vitrin.yazi('satir'), () => Vitrin.ac(), { size: 20 });
     if (save.full) txt('★ ' + t('fullOn'), W / 2, y + 466 + VT, 19, '#ffd24a', 'center', 800);
-    else { button(c1, y + 440 + VT, bw, 50, '★ ' + t('fullChip'), openFull, { size: 18 }); button(c2, y + 440 + VT, bw, 50, t('restoreS'), () => restoreFull(true), { size: 18 }); }
+    else if (SATIS()) { button(c1, y + 440 + VT, bw, 50, '★ ' + t('fullChip'), openFull, { size: 18 }); button(c2, y + 440 + VT, bw, 50, t('restoreS'), () => restoreFull(true), { size: 18 }); }
     button(c1, y + 506 + VT, bw, 50, eraseArm ? t('eraseSure') : t('erase'), eraseData, { size: 18 });
     if (eraseArm) { ctx.strokeStyle = '#ff6a5a'; ctx.lineWidth = 2; rr(ctx, c1, y + 506 + VT, bw, 50, 14); ctx.stroke(); }
     button(c2, y + 506 + VT, bw, 50, t('back'), closeOverlay, { primary: true, size: 22 });
@@ -1412,7 +1415,7 @@ function drawHome(time) {
     const lo = c * 10 + 1, hi = Math.min(MAX_LEVEL, c * 10 + 10);
     txt(`${t('region')} ${c + 1} · ${regionName(c)}`, W / 2, 492, 26, '#eafffc', 'center', 800);
     txt(`${t('level')} ${lo}–${hi}  ·  ${t('badge').toLowerCase()}`, W / 2, 520, 15, 'rgba(255,255,255,.6)', 'center', 700);
-    if (!save.full && c > 0) button(W / 2 + 230, 478, 150, 40, '★ ' + t('fullChip'), openFull, { size: 15, r: 10 });
+    if (SATIS() && !save.full && c > 0) button(W / 2 + 230, 478, 150, 40, '★ ' + t('fullChip'), openFull, { size: 15, r: 10 });
     const n = hi - lo + 1, bw = 78, gap = 10, x0 = W / 2 - (n * bw + (n - 1) * gap) / 2;
     for (let i = 0; i < n; i++) {
       const lv = lo + i, open = lv <= save.unlocked, paid = open && kilitli(lv), bx = x0 + i * (bw + gap), by = 548;
