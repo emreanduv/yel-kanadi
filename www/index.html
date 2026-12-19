@@ -50,7 +50,7 @@ addEventListener('resize', resize);
 /* ---------------- Kayıt ---------------- */
 const SAVE_KEY = 'yelkanadi_v1';
 let save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0, lang: null, rateAsks: 0, rated: 0 };
-const SURUM = '1.0.7';
+const SURUM = '1.0.8';
 /* ---------------- Tam Sürüm (G142 38 kuralı: ilk 38 bölüm ücretsiz; 38'i geçmiş, satın almamış oyuncuya bir sonraki 38 katında kilit; devamı tek seferlik 1,99 $) ---------------- */
 const PRODUCT = 'com.anduv.yelkanadi.tamsurum';
 const freeLevels = () => { if (!save.sinir38) { save.sinir38 = 38 * Math.max(1, Math.ceil((save.unlocked || 1) / 38)); persist(); } return save.sinir38; };
