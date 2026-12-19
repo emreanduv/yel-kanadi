@@ -644,7 +644,7 @@ function drawOverlay(time) {
     button(c2, y + (rateVar() ? 294 : 228), bw, bh, t('mail'), () => mailUs(''), { size: 20 });
     if (VT) button(c2, y + (rateVar() ? 360 : 294), bw, bh, Vitrin.yazi('satir'), () => Vitrin.ac(), { size: 20 });
     if (save.full) txt('★ ' + t('fullOn'), W / 2, y + 466 + VT, 19, '#ffd24a', 'center', 800);
-    else if (SATIS()) { button(c1, y + 440 + VT, bw, 50, '★ ' + t('fullChip'), openFull, { size: 18 }); button(c2, y + 440 + VT, bw, 50, t('restoreS'), () => restoreFull(true), { size: 18 }); }
+    else if (SATIS() && !(window.WebKilit && WebKilit.var())) { button(c1, y + 440 + VT, bw, 50, '★ ' + t('fullChip'), openFull, { size: 18 }); button(c2, y + 440 + VT, bw, 50, t('restoreS'), () => restoreFull(true), { size: 18 }); }
     button(c1, y + 506 + VT, bw, 50, eraseArm ? t('eraseSure') : t('erase'), eraseData, { size: 18 });
     if (eraseArm) { ctx.strokeStyle = '#ff6a5a'; ctx.lineWidth = 2; rr(ctx, c1, y + 506 + VT, bw, 50, 14); ctx.stroke(); }
     button(c2, y + 506 + VT, bw, 50, t('back'), closeOverlay, { primary: true, size: 22 });
@@ -967,7 +967,7 @@ function update(dt) {
 
   // bölge geçişi (serbest uçuş)
   if (G.mode === 'free') {
-    if (!save.full) while (G.t > G.nextRegion) G.nextRegion += 60;
+    if (SATIS() && !save.full) while (G.t > G.nextRegion) G.nextRegion += 60;
     if (G.t > G.nextRegion && G.fade <= 0) { G.fade = 2; G.fadeTo = (G.bi + 1) % BIOMES.length; G.nextRegion += 60; }
     if (G.t > G.nextBoss && !G.boss) { spawnBoss(); G.nextBoss += 120; }
   }
@@ -1358,7 +1358,7 @@ function drawResult() {
   txt(`${t('earth')}: ${Math.round(G.earth)}%`, W / 2, y + 216, 18, 'rgba(255,255,255,.75)', 'center', 700);
   if (G.mode === 'free') txt(G.newBest ? t('newBest') : `${t('best')}: ${save.best.toLocaleString('tr-TR')}`, W / 2, y + 246, 20, G.newBest ? '#ffd24a' : 'rgba(255,255,255,.7)', 'center', 800);
   if (r.t > 0.6) {
-    if (win && G.level < MAX_LEVEL) button(x + 300, y + 290, 220, 66, t('next') + ' ›', () => { const nl = G.level + 1; if (kilitli(nl)) { goHome(); save.tab = 1; save.chapter = 1; persist(); openFull(); return; } save.chapter = Math.floor((nl - 1) / 10); persist(); newGame('career', nl); }, { primary: true });
+    if (win && G.level < MAX_LEVEL) button(x + 300, y + 290, 220, 66, t('next') + ' ›', () => { const nl = G.level + 1; if (kilitli(nl)) { goHome(); save.tab = 1; save.chapter = Math.floor((nl - 1) / 10); persist(); openFull(); return; } save.chapter = Math.floor((nl - 1) / 10); persist(); newGame('career', nl); }, { primary: true });
     else button(x + 300, y + 290, 220, 66, t('retry'), () => newGame(G.mode, G.level), { primary: true });
     button(x + 40, y + 290, 220, 66, t('menu'), goHome);
     if (win) button(x + 200, y + 232, 160, 40, t('shareWin'), () => shareGame(G.mode === 'career' ? G.level : 0), { size: 18, r: 10 });
@@ -1415,7 +1415,7 @@ function drawHome(time) {
     const lo = c * 10 + 1, hi = Math.min(MAX_LEVEL, c * 10 + 10);
     txt(`${t('region')} ${c + 1} · ${regionName(c)}`, W / 2, 492, 26, '#eafffc', 'center', 800);
     txt(`${t('level')} ${lo}–${hi}  ·  ${t('badge').toLowerCase()}`, W / 2, 520, 15, 'rgba(255,255,255,.6)', 'center', 700);
-    if (SATIS() && !save.full && c > 0) button(W / 2 + 230, 478, 150, 40, '★ ' + t('fullChip'), openFull, { size: 15, r: 10 });
+    if (SATIS() && !(window.WebKilit && WebKilit.var()) && !save.full && c > 0) button(W / 2 + 230, 478, 150, 40, '★ ' + t('fullChip'), openFull, { size: 15, r: 10 });
     const n = hi - lo + 1, bw = 78, gap = 10, x0 = W / 2 - (n * bw + (n - 1) * gap) / 2;
     for (let i = 0; i < n; i++) {
       const lv = lo + i, open = lv <= save.unlocked, paid = open && kilitli(lv), bx = x0 + i * (bw + gap), by = 548;
