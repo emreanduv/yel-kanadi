@@ -3,7 +3,7 @@
 **Geliştirici adı:** Mr. Anduv!
 **Paket / Bundle ID:** com.anduv.yelkanadi
 **Sürüm:** 1.0.0 (build 1)
-**Fiyat:** 1,99 $ (ücretsiz indirme + oyun içinde tek seferlik Tam Sürüm); ilk 23 bölüm açık (`com.anduv.yelkanadi.tamsurum`). Reklam yok.
+**Fiyat:** 1,99 $ (ücretsiz indirme + oyun içinde tek seferlik Tam Sürüm); ilk 38 bölüm açık (`com.anduv.yelkanadi.tamsurum`). Reklam yok.
 **Kategori:** Oyunlar › Aksiyon (ikincil: Arcade)
 **Yaş sınırı:** 9+ (seyrek / hafif çizgi film-fantastik şiddet)
 **Yönlendirme:** Yalnız yatay
@@ -39,7 +39,7 @@ Alp, Ege kıyısındaki rüzgâr sahasına koştu. Beyaz türbinlerin arasında 
 • Her bölgenin kendi tehdidi: Kül Balonu, Kamikaze Dart, Göl Füzesi, Hayalet Dron… ve Van Gölü'nde sürpriz bir dost.
 • Serbest Uçuş modunda sonsuz akın; en iyi skorunu zorla.
 • Dokunmatik, klavye ve oyun kolu desteği.
-• Reklam yok, veri toplama yok. İlk 23 bölüm açık; devamı tek seferlik Tam Sürüm.
+• Reklam yok, veri toplama yok. İlk 38 bölüm açık; devamı tek seferlik Tam Sürüm.
 
 Bir Mr. Anduv! yapımıdır.
 
@@ -69,7 +69,7 @@ Alp ran to the wind farm on the Aegean coast. Among the white turbines, one was 
 • Every region brings its own threat: Ash Balloons, Kamikaze Darts, Lake Missiles, Ghost Drones… and a surprise friend at Lake Van.
 • Endless raid in Free Flight — chase your best score.
 • Touch, keyboard and gamepad support.
-• No ads, no data collection. The first 23 levels are open; a one-time Full Version unlocks the rest.
+• No ads, no data collection. The first 38 levels are open; a one-time Full Version unlocks the rest.
 
 A Mr. Anduv! production.
 

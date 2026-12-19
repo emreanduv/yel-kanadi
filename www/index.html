@@ -51,9 +51,9 @@ addEventListener('resize', resize);
 const SAVE_KEY = 'yelkanadi_v1';
 let save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0, lang: null, rateAsks: 0, rated: 0 };
 const SURUM = '1.0.6';
-/* ---------------- Tam Sürüm (G142 23 kuralı: ilk 23 bölüm ücretsiz; 23'ü geçmiş, satın almamış oyuncuya bir sonraki 23 katında kilit; devamı tek seferlik 1,99 $) ---------------- */
+/* ---------------- Tam Sürüm (G142 38 kuralı: ilk 38 bölüm ücretsiz; 38'i geçmiş, satın almamış oyuncuya bir sonraki 38 katında kilit; devamı tek seferlik 1,99 $) ---------------- */
 const PRODUCT = 'com.anduv.yelkanadi.tamsurum';
-const freeLevels = () => { if (!save.sinir23) { save.sinir23 = 23 * Math.max(1, Math.ceil((save.unlocked || 1) / 23)); persist(); } return save.sinir23; };
+const freeLevels = () => { if (!save.sinir38) { save.sinir38 = 38 * Math.max(1, Math.ceil((save.unlocked || 1) / 38)); persist(); } return save.sinir38; };
 let fullPrice = '', fullMsg = '', fullBusy = false;
 /* Kilit yalnız mağaza uygulamasında (iOS/Android) ve başka bilgisayardaki web sürümünde (ortak/web-kilit.js);
    MrAnduvOS, Steam/masaüstü ve Quest'te oyun tam açıktır. */
