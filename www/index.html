@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<script src="ses-kurtarici.js?v=6"></script><script src="ses-ayar.js"></script><script src="web-kilit.js"></script><script src="titresim.js"></script><script src="ornek-ses.js"></script><script src="muzik/mranduv-fm.js"></script>
+<script src="ses-kurtarici.js?v=6"></script><script src="ses-ayar.js"></script><script src="grafik-ayar.js"></script><script src="web-kilit.js"></script><script src="titresim.js"></script><script src="ornek-ses.js"></script><script src="muzik/mranduv-fm.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Yel Kanadı</title>
@@ -590,6 +590,7 @@ function ensureAudio() {
 function setSound(on) { save.sound = on; persist(); if (master) master.gain.value = on ? 0.5 : 0; if (window.MrAnduvFM) MrAnduvFM.sustur(!on); }
 
 /* ---------------- Ayarlar, Nasıl Oynanır, Puan, Paylaş, Bize yaz, Verilerimi sil (Mr. Anduv! standardı) ---------------- */
+if (window.GrafikAyar) GrafikAyar.kur({ dil: () => lang, kendiliginden: false });   // G152
 let overlay = null, eraseArm = 0, noteMsg = null;
 function fmKur() { if (!window.MrAnduvFM) return; MrAnduvFM.sustur(!save.sound); MrAnduvFM.kur({ taban: 'muzik/', dil: lang || 'tr' }).then(() => { if (screen !== 'game') MrAnduvFM.acilis(); }); }
 setTimeout(() => { if (save.lang) fmKur(); }, 0);
@@ -621,7 +622,7 @@ function mailUs(konu) {
 function eraseData() {
   if (!eraseArm) { eraseArm = 1; setTimeout(() => { eraseArm = 0; }, 4000); return; }
   eraseArm = 0;
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {} try { window.GrafikAyar && GrafikAyar.ayarla('oto'); } catch (e) {}
   try { if (window.BildirimOrtak) BildirimOrtak.sil(); } catch (e) {}
   const l = lang; save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0, lang: l, rateAsks: 0, rated: 0, full: save.full ? 1 : 0 }; persist(); setSound(true);
   note(t('erased'));
@@ -636,6 +637,7 @@ function drawOverlay(time) {
     const L1 = [[`${t('langL')}: ${lang === 'tr' ? 'Türkçe' : 'English'}`, () => setLang(lang === 'tr' ? 'en' : 'tr')],
       [`${t('sound')}: ${onOff(save.sound)}`, () => setSound(!save.sound)]];
     if (window.SesAyar) L1.push([`${t('muzikL')}: ${onOff(SesAyar.muzik())}`, () => SesAyar.ayarla('muzik', !SesAyar.muzik())], [`${t('efektL')}: ${onOff(SesAyar.efekt())}`, () => SesAyar.ayarla('efekt', !SesAyar.efekt())]);
+    if (window.GrafikAyar) L1.push([GrafikAyar.etiket(), () => GrafikAyar.dongu()]);   // G152: Otomatik / Düşük / Orta / Yüksek
     L1.push([`${t('vib')}: ${onOff(!window.Titresim || Titresim.acik())}`, () => { if (window.Titresim) Titresim.ayarla(!Titresim.acik()); }]);
     if (window.BildirimOrtak && BildirimOrtak.var()) L1.push([`${t('notif')}: ${onOff(BildirimOrtak.acikMi())}`, () => BildirimOrtak.degistir()]);
     L1.forEach((b, i) => button(c1, y + 92 + i * 56, bw, 48, b[0], b[1], { size: 19 }));
