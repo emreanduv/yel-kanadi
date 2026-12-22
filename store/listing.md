@@ -50,8 +50,8 @@ uçuş,atış,shoot em up,arcade,rüzgar,türbin,kahraman,uçak,boss,retro,aksiy
 
 ## English
 
-**Name:** Yel Kanadı
-**Subtitle (30):** Fly on the wind, guard the sky
+**Name:** Yel Kanadı: Space Shooter
+**Subtitle (30):** Shoot em up sky defense
 
 **Promotional text (170):**
 The turquoise turbine is waiting. Turn the wind into wings and the wings into fire — clear the sky before the warheads hit the ground.
