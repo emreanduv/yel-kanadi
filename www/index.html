@@ -50,7 +50,7 @@ addEventListener('resize', resize);
 /* ---------------- Kayıt ---------------- */
 const SAVE_KEY = 'yelkanadi_v1';
 let save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0, lang: null, rateAsks: 0, rated: 0 };
-const SURUM = '1.0.8';
+const SURUM = '1.0.13';
 /* ---------------- Tam Sürüm (G142 38 kuralı: ilk 38 bölüm ücretsiz; 38'i geçmiş, satın almamış oyuncuya bir sonraki 38 katında kilit; devamı tek seferlik 1,99 $) ---------------- */
 const PRODUCT = 'com.anduv.yelkanadi.tamsurum';
 const freeLevels = () => { if (!save.sinir38) { save.sinir38 = 38 * Math.max(1, Math.ceil((save.unlocked || 1) / 38)); persist(); } return save.sinir38; };
@@ -93,7 +93,7 @@ const L = {
     earth: 'DÜNYA KALKANI', score: 'SKOR', paused: 'DURAKLATILDI', resume: 'Devam', menu: 'Menü',
     retry: 'Tekrar', next: 'Sonraki', over: 'GÖKYÜZÜ KARARDI', overFree: 'UÇUŞ BİTTİ', clear: 'BÖLÜM TAMAM',
     boss: 'KARA KALE YAKLAŞIYOR', bossDown: 'KARA KALE DÜŞTÜ', goal: 'Hedef', ctrlKb: 'Yön: Ok tuşları / WASD  ·  Ateş: Boşluk  ·  Kasırga: X  ·  Duraklat: P  ·  Mr. Anduv! FM: R',
-    ctrlTouch: 'Sol el: uç  ·  Sağ el: ateş ve kasırga', tap: 'Devam etmek için dokun', skip: 'Geç ›',
+    ctrlTouch: 'Sol el: uç  ·  Sağ el: ateş ve kasırga', rbMove: 'Ekranın sol yarısında parmağını sürükle: dört yöne uç', rbMoveK: 'W A S D ya da ok tuşlarıyla dört yöne uç', rbFire: 'Sağdaki ATEŞ düğmesine basılı tut', rbFireK: 'Boşluk tuşuna basılı tut: ateş', rbWar: 'Savaş başlığı! Yere düşmeden vur, yoksa Dünya Kalkanı zayıflar', rbSpec: 'Kasırga hazır: dokun, ekrandaki bütün mermiler silinsin', rbSpecK: 'Kasırga hazır: X tuşu, ekrandaki bütün mermiler silinir', rbSkip: 'Rehberi atla', rbDone: 'Hazırsın! Gökyüzü senin.', exitQ: 'Oyundan çıkılsın mı?', exitT: 'İlerlemen kayıtlı, kaldığın yerden devam edersin.', exitYes: 'Çık', exitNo: 'Kal', tap: 'Devam etmek için dokun', skip: 'Geç ›',
     rotate: 'Telefonu yatay çevir', newBest: 'YENİ REKOR!', chooseLang: 'Dil seçin', earthLost: 'Dünya kalkanı çöktü.',
     heroDown: 'Alp düştü.', time: 'Süre', power: 'GÜÇ +', shield: 'KALKAN', heal: 'CAN +', earthUp: 'DÜNYA +',
     spec: 'KASIRGA +', kasirga: 'KASIRGA!', sound: 'Ses', muzikL: 'Müzik', efektL: 'Ses efektleri', freeDesc: 'Sonsuz akın. Ne kadar dayanabilirsin?',
@@ -116,7 +116,7 @@ const L = {
     earth: 'EARTH SHIELD', score: 'SCORE', paused: 'PAUSED', resume: 'Resume', menu: 'Menu',
     retry: 'Retry', next: 'Next', over: 'THE SKY WENT DARK', overFree: 'FLIGHT OVER', clear: 'LEVEL CLEAR',
     boss: 'THE BLACK FORTRESS APPROACHES', bossDown: 'THE BLACK FORTRESS FELL', goal: 'Goal', ctrlKb: 'Move: Arrows / WASD  ·  Fire: Space  ·  Whirlwind: X  ·  Pause: P  ·  Mr. Anduv! FM: R',
-    ctrlTouch: 'Left hand: fly  ·  Right hand: fire & whirlwind', tap: 'Tap to continue', skip: 'Skip ›',
+    ctrlTouch: 'Left hand: fly  ·  Right hand: fire & whirlwind', rbMove: 'Drag on the left half of the screen: fly in any direction', rbMoveK: 'Fly in any direction with W A S D or the arrow keys', rbFire: 'Hold the FIRE button on the right', rbFireK: 'Hold Space to fire', rbWar: 'Warhead! Hit it before it reaches the ground, or the Earth Shield weakens', rbSpec: 'Whirlwind ready: tap it to wipe every bullet off the screen', rbSpecK: 'Whirlwind ready: press X to wipe every bullet off the screen', rbSkip: 'Skip the guide', rbDone: 'You are ready! The sky is yours.', exitQ: 'Quit the game?', exitT: 'Your progress is saved; you will pick up where you left off.', exitYes: 'Quit', exitNo: 'Stay', tap: 'Tap to continue', skip: 'Skip ›',
     rotate: 'Rotate your phone to landscape', newBest: 'NEW RECORD!', chooseLang: 'Choose language', earthLost: 'The earth shield collapsed.',
     heroDown: 'Alp went down.', time: 'Time', power: 'POWER +', shield: 'SHIELD', heal: 'LIFE +', earthUp: 'EARTH +',
     spec: 'WHIRLWIND +', kasirga: 'WHIRLWIND!', sound: 'Sound', muzikL: 'Music', efektL: 'Sound effects', freeDesc: 'Endless raid. How long can you hold?',
@@ -597,6 +597,65 @@ setTimeout(() => { if (save.lang) fmKur(); }, 0);
 function setLang(l) { lang = l === 'en' ? 'en' : 'tr'; save.lang = lang; persist(); try { document.documentElement.lang = lang; } catch (e) {} fmKur(); }
 function openOverlay(k) { overlay = k; eraseArm = 0; navKey = ''; if (k === 'rate') { save.rateAsks = (save.rateAsks || 0) + 1; persist(); } }
 function closeOverlay() { overlay = null; eraseArm = 0; navKey = ''; }
+/* ---------------- Adım adım rehber (Testers Community, 23 Ara 2026): oyuncu yapana kadar kalır, "Rehberi atla" ---------------- */
+const RB_ADIM = ['move', 'fire', 'war', 'spec'];
+function rbKayit() { if (!save.rb) save.rb = {}; return save.rb; }
+(function () { // güncellemeyle gelen eski oyuncu bildiği temel adımları görmez
+  if (!save.rb && ((save.unlocked || 1) > 3 || (save.best || 0) > 0)) { save.rb = { move: 1, fire: 1 }; if ((save.unlocked || 1) > 10) save.rb.war = 1; persist(); }
+})();
+function rbAktif() {
+  if (!G || G.state !== 'play') return null;
+  const R = rbKayit(); if (R.atla) return null;
+  for (const k of RB_ADIM) {
+    if (R[k]) continue;
+    if (k === 'war') return G.en.some(e => e.type === 'war' && e.x < W - 40) ? k : null;
+    if (k === 'spec') return G.p.spec > 0 && G.kas <= 0 ? k : null;
+    return k;
+  }
+  return null;
+}
+function rbBitir(k) { const R = rbKayit(); if (R[k] || R.atla) return; R[k] = 1; persist(); sfx('ui'); if (RB_ADIM.every(a => R[a])) { G.toast = null; floatText(W / 2, 170, t('rbDone'), TURQ); } }
+function rbAtla() { const R = rbKayit(); R.atla = 1; persist(); G.hintT = 0; sfx('ui'); }
+let RB_SKIP = null;
+function rbCiz(time) {
+  RB_SKIP = null;
+  const k = rbAktif(); if (!k) return;
+  const kb = !isTouch && !pad;
+  const msg = (pad && (k === 'move' || k === 'fire')) ? t('ctrlPad') : k === 'move' ? (kb ? t('rbMoveK') : t('rbMove')) : k === 'fire' ? (kb ? t('rbFireK') : t('rbFire')) : k === 'war' ? t('rbWar') : (kb ? t('rbSpecK') : t('rbSpec'));
+  const w = 760, x = W / 2 - w / 2, y = 128, h = 66;
+  ctx.fillStyle = 'rgba(4,14,22,.82)'; rr(ctx, x, y, w, h, 16); ctx.fill();
+  ctx.strokeStyle = TURQ; ctx.lineWidth = 2; rr(ctx, x, y, w, h, 16); ctx.stroke();
+  txt(msg, x + 24, y + 40, 19, '#eafffc', 'left', 800);
+  const bw = 168, bx = x + w - bw - 12, by = y + 13;
+  ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(ctx, bx, by, bw, 40, 12); ctx.fill();
+  txt(t('rbSkip'), bx + bw / 2, by + 26, 15, 'rgba(255,255,255,.85)', 'center', 700);
+  RB_SKIP = { x: bx, y: by, w: bw, h: 40 };
+  // hedefi gösteren nabız halkası
+  let tx = null, ty = null, tr = 0;
+  if (k === 'move' && !kb) { tx = 170; ty = H - 150; tr = 70; }
+  else if (k === 'fire' && !kb) { tx = FIRE_BTN.x; ty = FIRE_BTN.y; tr = FIRE_BTN.r; }
+  else if (k === 'spec' && !kb) { tx = SPEC_BTN.x; ty = SPEC_BTN.y; tr = SPEC_BTN.r; }
+  else if (k === 'war') { const e = G.en.find(e => e.type === 'war' && e.x < W - 40); if (e) { tx = e.x; ty = e.y; tr = 34; } }
+  if (tx !== null) {
+    const ph = (time / 700) % 1;
+    ctx.strokeStyle = `rgba(47,227,207,${1 - ph})`; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(tx, ty, tr + 8 + ph * 26, 0, TAU); ctx.stroke();
+  }
+}
+/* ---------------- Android geri tuşu (Testers Community, 23 Ara 2026) ---------------- */
+function geriTusu() {
+  if (overlay === 'exit') { closeOverlay(); return; }
+  if (overlay) { closeOverlay(); return; }
+  if (screen === 'game' && G) {
+    if (G.state === 'play') { G.state = 'pause'; return; }
+    if (G.state === 'pause') { G.state = 'play'; return; }
+    goHome(); return;
+  }
+  if (screen === 'intro') { screen = 'home'; return; }
+  openOverlay('exit');
+}
+function cikisYap() { closeOverlay(); try { const A = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App; if (A && A.exitApp) A.exitApp(); } catch (e) {} }
+try { const A = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.App; if (A && A.addListener) A.addListener('backButton', geriTusu); } catch (e) {}
 function note(m) { noteMsg = { m, t: 2.6 }; }
 function drawNote(dt) {
   if (!noteMsg) return; noteMsg.t -= dt; if (noteMsg.t <= 0) { noteMsg = null; return; }
@@ -670,8 +729,14 @@ function drawOverlay(time) {
     t('helpTips').forEach(s => satir('• ' + s));
     yy += 6; satir(t('ctrlTouch'), '#bff7ef'); satir(t('ctrlKb'), '#bff7ef'); satir(t('ctrlPad'), '#bff7ef');
     wrapText(t('lisans'), W / 2, Math.max(yy + 4, y + 508), 820, 13, 'rgba(255,255,255,.55)', 17);
-    button(x + 120, y + 540, 320, 54, t('resetTips'), () => { save.seenIntro = false; persist(); note(t('tipsReset')); }, { size: 19 });
+    button(x + 120, y + 540, 320, 54, t('resetTips'), () => { save.seenIntro = false; save.rb = {}; persist(); note(t('tipsReset')); }, { size: 19 });
     button(x + 470, y + 540, 310, 54, t('back'), closeOverlay, { primary: true, size: 22 });
+  } else if (overlay === 'exit') {
+    const { x, y } = panel(620, 260);
+    txt(t('exitQ'), W / 2, y + 66, 30, '#eafffc', 'center', 900, TURQ);
+    txt(t('exitT'), W / 2, y + 110, 18, 'rgba(255,255,255,.82)', 'center', 600);
+    button(x + 60, y + 160, 230, 62, t('exitNo'), closeOverlay, { primary: true, size: 22 });
+    button(x + 330, y + 160, 230, 62, t('exitYes'), cikisYap, { size: 22 });
   } else if (overlay === 'rate') {
     const { x, y } = panel(620, 300);
     txt(t('rateQ'), W / 2, y + 60, 30, '#eafffc', 'center', 900, TURQ);
@@ -762,6 +827,7 @@ cv.addEventListener('pointerdown', e => {
   const p = toLogic(e);
   if (screen === 'game' && G && G.state === 'play') {
     if (dist(p, PAUSE_BTN) < 40) { G.state = 'pause'; sfx('ui'); return; }
+    if (RB_SKIP && p.x >= RB_SKIP.x && p.x <= RB_SKIP.x + RB_SKIP.w && p.y >= RB_SKIP.y && p.y <= RB_SKIP.y + RB_SKIP.h) { rbAtla(); return; }
     if (window.MrAnduvFM && MrAnduvFM.hazir() && dist(p, FM_BTN) < 32) { MrAnduvFM.degistir(); return; }
     if (dist(p, SPEC_BTN) < SPEC_BTN.r + 10) { special(); return; }
     if (p.x < W * 0.5) { joy = { id: e.pointerId, ox: p.x, oy: p.y, x: p.x, y: p.y }; }
@@ -916,9 +982,11 @@ function fire() {
   const pat = p.pow === 1 ? [[0, 0]] : p.pow === 2 ? [[0, -9], [0, 9]] : p.pow === 3 ? [[0, 0], [-0.12, -6], [0.12, 6]] : [[0, 0], [-0.1, -8], [0.1, 8], [-0.24, -4], [0.24, 4]];
   pat.forEach(([a, oy2]) => G.pb.push({ x: hx, y: hy + oy2, vx: Math.cos(a) * 980, vy: Math.sin(a) * 980, dmg: 1, life: 1.3 }));
   p.fireT = 0.11; sfx('shoot');
+  if (rbAktif() === 'fire') { G.rbAtis = (G.rbAtis || 0) + 1; if (G.rbAtis >= 14) rbBitir('fire'); }
 }
 function special() {
   const p = G.p; if (p.spec <= 0 || G.kas > 0) return;
+  if (rbAktif() === 'spec') rbBitir('spec');
   p.spec--; G.kas = 1.3; G.flash = 0.5; G.shake = 0.5; sfx('special');
   floatText(p.x, p.y - 60, t('kasirga'), TURQ);
   G.eb.length = 0;
@@ -932,6 +1000,7 @@ function damagePlayer() {
   if (p.hp <= 0) finish('over', 'hero');
 }
 function killEnemy(e) {
+  if (e.type === 'war' && rbAktif() === 'war') rbBitir('war');
   G.kills++; G.score += e.pts; floatText(e.x, e.y - 20, '+' + e.pts, '#ffe6a0');
   explode(e.x, e.y, e.type === 'gun' ? 1.6 : e.type === 'war' ? 1.1 : 0.9, e.type === 'war' ? '255,200,60' : undefined); sfx('boom');
   const r = Math.random();
@@ -963,10 +1032,15 @@ function update(dt) {
   if (screen !== 'game' || !G) return;
   if (G.state === 'result') { G.res.t += dt; updateFx(dt * 0.5); return; }
   if (G.state !== 'play') return;
+  if (G.slowT > 0) { G.slowT -= dt; dt *= 0.45; }   // rehber: yeni tehdit ilk görününce bir an ağır çekim
   G.t += dt; const d = diff(), p = G.p;
   G.scroll += dt * 190;
   if (G.banner) { G.banner.t -= dt; if (G.banner.t <= 0) G.banner = null; }
   G.hintT -= dt;
+  { const ak = rbAktif();
+    if (ak) G.hintT = 0;
+    if (ak === 'move') { const m = G.rbSon; if (m) { G.rbYol = (G.rbYol || 0) + Math.hypot(p.x - m.x, p.y - m.y); if (G.rbYol > 260) rbBitir('move'); } G.rbSon = { x: p.x, y: p.y }; }
+    if ((ak === 'war' || ak === 'spec') && G.rbYavas !== ak) { G.rbYavas = ak; G.slowT = 1.4; } }
 
   // bölge geçişi (serbest uçuş)
   if (G.mode === 'free') {
@@ -1317,6 +1391,7 @@ function drawHUD() {
     txt(t('warn'), W / 2, H - 46, 15, '#ffd27a', 'center', 700);
     ctx.globalAlpha = 1;
   }
+  if (G.state === 'play') rbCiz(performance.now()); else RB_SKIP = null;
 }
 function drawTouch() {
   ctx.save();

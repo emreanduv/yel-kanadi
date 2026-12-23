@@ -1,3 +1,5 @@
+Step-by-step guide for new players: learn to fly, fire, stop warheads and use the whirlwind while you play, or tap "Skip the guide". On Android the Back button now asks before closing the game and pauses during play.
+
 Fixed stutter while music is playing; smooth again.
 
 The first 38 levels are now free: try the game for longer before the Full Version. If you are already past 38, you can play on to the next multiple of 38. Nothing changes if you already own the Full Version.

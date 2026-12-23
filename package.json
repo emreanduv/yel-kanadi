@@ -1,6 +1,6 @@
 {
   "name": "yel-kanadi",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "private": true,
   "description": "Yel Kanadı — Bir Mr. Anduv! yapımıdır.",
   "scripts": {
@@ -11,6 +11,7 @@
   "dependencies": {
     "@capacitor-community/in-app-review": "^6.0.0",
     "@capacitor/android": "^6.2.4",
+    "@capacitor/app": "^6.0.3",
     "@capacitor/core": "^6.2.4",
     "@capacitor/haptics": "^6.0.3",
     "@capacitor/ios": "^6.2.4",
