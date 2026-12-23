@@ -78,6 +78,8 @@ shmup,shoot em up,arcade,flying,wind,turbine,hero,boss,retro,action,sky,defense,
 
 ---
 
-## Ekran görüntüleri
-- `store/screenshots/ios-6.5/` — 2778×1284 (App Store 6,5")
-- `store/screenshots/google-play/` — 1920×1080 (Google Play telefon)
+## Ekran görüntüleri (açıklamalı, P19; 23 Aralık 2026)
+Oyundan gerçek kare (`araclar/tanitim-ham.py`), üstünde özelliği anlatan başlık (emreanduv-tamga-yolu `ortak/magaza-cerceve.py`, `store/tanitim/tanitim.json`). Türkçe ve İngilizce ayrı set; sıradaki sürümle mağazaya yüklenir.
+- `store/screenshots/ios-6.9/{tr,en}/` — 2868×1320 (App Store iPhone 6,9", yatay)
+- `store/screenshots/ipad-13/{tr,en}/` — 2752×2064 (App Store iPad 13", yatay; ilk iPad seti)
+- `store/screenshots/google-play/{tr,en}/` — 1920×1080 (Google Play telefon)

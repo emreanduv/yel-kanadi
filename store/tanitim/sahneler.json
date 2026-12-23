@@ -1,0 +1,45 @@
+[
+{
+"ad": "01-ege",
+"seviye": 4,
+"kare": 330,
+"tohum": 4
+},
+{
+"ad": "02-kapadokya",
+"seviye": 14,
+"kare": 360,
+"tohum": 14
+},
+{
+"ad": "03-kale",
+"seviye": 40,
+"kare": 330,
+"tohum": 40,
+"js": "spawnBoss()",
+"jsKare": 150
+},
+{
+"ad": "04-agri",
+"seviye": 45,
+"kare": 300,
+"tohum": 7,
+"x": 320
+},
+{
+"ad": "05-issik",
+"seviye": 55,
+"kare": 360,
+"tohum": 55
+},
+{
+"ad": "06-altay",
+"seviye": 65,
+"kare": 360,
+"tohum": 65
+},
+{
+"ad": "07-menu",
+"kare": 60
+}
+]

@@ -1,0 +1,189 @@
+{
+ "kok": "../..",
+ "cikti": "store/tanitim/cikti",
+ "tema": {
+  "arka": "radial-gradient(ellipse at 50% 0%,#1c3a52 0%,#0c1a2a 55%,#04060c 100%)",
+  "baslik": "#eafffc",
+  "metin": "#bff3ec",
+  "imza": "#7fc9c0",
+  "cerceve": "#2fe3cf",
+  "golge": "#0a3a40",
+  "baslikYazi": "Exo 2",
+  "metinYazi": "Exo 2",
+  "baslikKalin": 900
+ },
+ "yazi": [
+  [
+   "Exo 2",
+   900,
+   "www/fonts/exo-2-latin-900-normal.woff2"
+  ],
+  [
+   "Exo 2",
+   900,
+   "www/fonts/exo-2-latin-ext-900-normal.woff2"
+  ],
+  [
+   "Exo 2",
+   600,
+   "www/fonts/exo-2-latin-700-normal.woff2"
+  ],
+  [
+   "Exo 2",
+   600,
+   "www/fonts/exo-2-latin-ext-700-normal.woff2"
+  ]
+ ],
+ "kareler": [
+  {
+   "ad": "01-ege",
+   "tr": [
+    "Gökyüzünü koru, rüzgâr senin kanadın",
+    "Yatay uçan nişancı: dronları ve savaş başlıklarını düşür"
+   ],
+   "en": [
+    "Guard the sky, the wind is your wing",
+    "A side-scrolling shooter: down drones and warheads"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "tr": "store/tanitim/ham/iphone-tr-01-ege.png",
+     "en": "store/tanitim/ham/iphone-en-01-ege.png"
+    },
+    "ipad-13-yatay": {
+     "tr": "store/tanitim/ham/ipad-tr-01-ege.png",
+     "en": "store/tanitim/ham/ipad-en-01-ege.png"
+    },
+    "play-yatay": {
+     "tr": "store/tanitim/ham/play-tr-01-ege.png",
+     "en": "store/tanitim/ham/play-en-01-ege.png"
+    }
+   }
+  },
+  {
+   "ad": "02-kale",
+   "tr": [
+    "Kara Kale yaklaşıyor",
+    "Her onuncu bölümde dev bir son düşman"
+   ],
+   "en": [
+    "The Black Fortress approaches",
+    "A giant boss every tenth level"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "tr": "store/tanitim/ham/iphone-tr-03-kale.png",
+     "en": "store/tanitim/ham/iphone-en-03-kale.png"
+    },
+    "ipad-13-yatay": {
+     "tr": "store/tanitim/ham/ipad-tr-03-kale.png",
+     "en": "store/tanitim/ham/ipad-en-03-kale.png"
+    },
+    "play-yatay": {
+     "tr": "store/tanitim/ham/play-tr-03-kale.png",
+     "en": "store/tanitim/ham/play-en-03-kale.png"
+    }
+   }
+  },
+  {
+   "ad": "03-kapadokya",
+   "tr": [
+    "Kapadokya'dan Altay'a",
+    "Peribacaları, Pamukkale, Van Gölü, Ağrı, Issık Göl"
+   ],
+   "en": [
+    "From Cappadocia to the Altai",
+    "Fairy chimneys, Pamukkale, Lake Van, Ararat, Issyk-Kul"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "tr": "store/tanitim/ham/iphone-tr-02-kapadokya.png",
+     "en": "store/tanitim/ham/iphone-en-02-kapadokya.png"
+    },
+    "ipad-13-yatay": {
+     "tr": "store/tanitim/ham/ipad-tr-02-kapadokya.png",
+     "en": "store/tanitim/ham/ipad-en-02-kapadokya.png"
+    },
+    "play-yatay": {
+     "tr": "store/tanitim/ham/play-tr-02-kapadokya.png",
+     "en": "store/tanitim/ham/play-en-02-kapadokya.png"
+    }
+   }
+  },
+  {
+   "ad": "04-issik",
+   "tr": [
+    "Savaş başlıkları yere inmesin",
+    "Vur, kasırgayla bütün mermileri sil"
+   ],
+   "en": [
+    "Stop the warheads before they land",
+    "Fire, and wipe every bullet with a whirlwind"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "tr": "store/tanitim/ham/iphone-tr-05-issik.png",
+     "en": "store/tanitim/ham/iphone-en-05-issik.png"
+    },
+    "ipad-13-yatay": {
+     "tr": "store/tanitim/ham/ipad-tr-05-issik.png",
+     "en": "store/tanitim/ham/ipad-en-05-issik.png"
+    },
+    "play-yatay": {
+     "tr": "store/tanitim/ham/play-tr-05-issik.png",
+     "en": "store/tanitim/ham/play-en-05-issik.png"
+    }
+   }
+  },
+  {
+   "ad": "05-agri",
+   "tr": [
+    "Ağrı Dağı'nda gece akını",
+    "Dünya Kalkanı'nı ayakta tut"
+   ],
+   "en": [
+    "A night raid over Mount Ararat",
+    "Keep the Earth Shield standing"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "tr": "store/tanitim/ham/iphone-tr-04-agri.png",
+     "en": "store/tanitim/ham/iphone-en-04-agri.png"
+    },
+    "ipad-13-yatay": {
+     "tr": "store/tanitim/ham/ipad-tr-04-agri.png",
+     "en": "store/tanitim/ham/ipad-en-04-agri.png"
+    },
+    "play-yatay": {
+     "tr": "store/tanitim/ham/play-tr-04-agri.png",
+     "en": "store/tanitim/ham/play-en-04-agri.png"
+    }
+   }
+  },
+  {
+   "ad": "06-altay",
+   "tr": [
+    "1923 bölüm, ilk 38'i ücretsiz",
+    "Bölümler ya da sonsuz Serbest Uçuş"
+   ],
+   "en": [
+    "1923 levels, the first 38 free",
+    "Levels or endless Free Flight"
+   ],
+   "ham": {
+    "iphone-6.9-yatay": {
+     "tr": "store/tanitim/ham/iphone-tr-06-altay.png",
+     "en": "store/tanitim/ham/iphone-en-06-altay.png"
+    },
+    "ipad-13-yatay": {
+     "tr": "store/tanitim/ham/ipad-tr-06-altay.png",
+     "en": "store/tanitim/ham/ipad-en-06-altay.png"
+    },
+    "play-yatay": {
+     "tr": "store/tanitim/ham/play-tr-06-altay.png",
+     "en": "store/tanitim/ham/play-en-06-altay.png"
+    }
+   }
+  }
+ ]
+}
