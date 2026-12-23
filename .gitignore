@@ -4,3 +4,5 @@ node_modules/
 keystore.properties
 .DS_Store
 android/app/release/
+store/tanitim/ham/
+store/tanitim/cikti/
