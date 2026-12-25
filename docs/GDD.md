@@ -13,7 +13,7 @@ Alp, firuze türbinin gücüyle uçar ve gökyüzünü kara dronlara ve savaş b
 | Audience | Her yaş, gündelik oyuncu; Türkçe + İngilizce |
 | Platforms and input | iOS, Android, (Steam, Quest uygun olanlarda) · Dokunmatik; klavye; oyun kolu |
 | Session | Bölüm 1–3 dk; 1923 bölüm, 7 bölge |
-| Engine | Web (tuval) tek dosya + Capacitor; ayrıca `unity/` ve `unreal/` iskeleti (G115) |
+| Engine | Web (tuval) tek dosya + Capacitor |
 | Scope | Yayında / yayına hazırlanıyor; 1,99 $ (ücretsiz indirme + oyun içinde Tam Sürüm) |
 | References | Yatay atış oyunları |
 
