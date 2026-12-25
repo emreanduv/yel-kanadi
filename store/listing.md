@@ -11,10 +11,10 @@
 **Gizlilik politikası:** www/privacy.html (yayınlanacak adres: GitHub Pages)
 **Veri toplama (App Privacy / Data safety):** Veri toplanmıyor
 
-**TestFlight test kullanıcıları:** emreanduv@hotmail.com, zeynepbayramcavus@icloud.com, mbayramcavus@icloud.com, mebayramcavus@icloud.com
-**Google Play test kullanıcıları:** emreanduvart@gmail.com, muhammettanir1@gmail.com, melikebayramcavus@gmail.com
+**TestFlight test kullanıcıları:** test ekibi (adresler depoda durmaz: App Store Connect › "Mr. Anduv! Testçileri")
+**Google Play test kullanıcıları:** test ekibi (adresler depoda durmaz: Play Console › "Mr. Anduv! Testçiler" listesi)
 **Google Play (12 Aralık 2026):** uygulama açıldı; dahili test yayında (1.0.3, kod 3, "Mr. Anduv! Testçiler"); kapalı test Alpha → Google Grubu `testers-community@googlegroups.com`, 178 ülke, incelemeye gönderildi. Tam Sürüm `com.anduv.yelkanadi.tamsurum` 1,99 $ etkin. Üretim için 12 testçiyle 14 gün kapalı test şartı.
-**Meta Horizon test daveti:** emreanduv@hotmail.com
+**Meta Horizon test daveti:** Emre
 
 ---
 
