@@ -783,7 +783,7 @@ function drawOverlay(time) {
     const satir = (s, col) => { yy += 24 * wrapText(s, W / 2, yy, 800, 18, col || 'rgba(255,255,255,.88)', 24) + 8; };
     satir(t('warn'), '#ffd27a');
     t('helpTips').forEach(s => satir('• ' + s));
-    yy += 6; satir(t('ctrlTouch'), '#bff7ef'); satir(t('ctrlKb'), '#bff7ef'); satir(t('ctrlTam'), '#bff7ef'); satir(t('ctrlPad'), '#bff7ef');
+    yy += 6; if (isTouch) satir(t('ctrlTouch'), '#bff7ef'); satir(t('ctrlKb'), '#bff7ef'); if (!isTouch) satir(t('ctrlTam'), '#bff7ef'); satir(t('ctrlPad'), '#bff7ef');
     wrapText(t('lisans'), W / 2, Math.max(yy + 4, y + 508), 820, 13, 'rgba(255,255,255,.55)', 17);
     button(x + 120, y + 540, 320, 54, t('resetTips'), () => { save.seenIntro = false; save.rb = {}; persist(); note(t('tipsReset')); }, { size: 19 });
     button(x + 470, y + 540, 310, 54, t('back'), closeOverlay, { primary: true, size: 22 });
