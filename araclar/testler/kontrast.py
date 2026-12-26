@@ -7,6 +7,7 @@ Normal yazı en az 4,5:1, büyük/kalın en az 3:1 (boy, ekranda göründüğü 
 Her ekran KENDİ yazılarıyla (tuval) ya da KENDİ görünür penceresiyle (sayfa) doğrulanır; açılmayan ekran hatadır, arkadaki yazı onun yerine sayılmaz.
 Yarı saydam yazı iki ayrı anda ölçülür: saydamlığı değişiyorsa beliren/sönendir ve tam göründüğü karede de ölçülmüş olmalıdır; değişmiyorsa kalıcı soluktur, hatadır.
 Tema yalnız Ayarlar katmanını değiştirir; tuval iki temada aynıdır.
+Yatay telefonda uçuş göstergesinin yazıları ekranda en az 9,5 nokta olmalıdır.
 Kullanım: python3 araclar/testler/kontrast.py [www klasörü]; KARE=<klasör> kareleri yazar; YALNIZ=koyu-844x390 tek ayarı koşar. Sorun varsa, bir ekran açılmazsa ya da bir yazı ölçülemezse çıkış 1."""
 import os, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -179,6 +180,7 @@ def kos(ayar):
                 if x["oran"] is None or x["soluk"]: continue
                 tamda.add(anahtar(x)); say += 1
                 if x["oran"] < x["esik"]: sorun.append(f'{x["oran"]:.2f} < {x["esik"]}  tuval {x["px"]}px  "{x["yazi"][:46]}"  {x["renk"]}{x["ek"]}')
+                if boy["height"] < 500 and {"uçuş", "dokunmatik"} & set(gerek) and not x["sahne"] and x["px"] < 9.5: sorun.append(f'{x["px"]} < 9.5 nokta, küçük yazı  "{x["yazi"][:46]}"')   # yatay telefonda gösterge
             olculdu = [x["yazi"] for x in ust if x["oran"] is not None and not x["soluk"]]; dizi = " ".join(olculdu)
             for y in istenen:   # uzun yazı satırlara bölünür: art arda çizilen satırlarda aranır
                 if y not in olculdu and not (len(y) > 30 and y in dizi): sorun.append(f'EKRAN AÇILMADI: {"/".join(gerek)}, "{y[:40]}" tam görünür ölçülmedi')
