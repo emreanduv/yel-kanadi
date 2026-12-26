@@ -177,7 +177,7 @@ function YK() { try { return window.YaziBoyutu ? clamp(YaziBoyutu.carpan(), 0.85
    Gölgeye güvenilmez: Grafik Düşük'te çizilmez, renkli parıltı da yazının çevresini açar. */
 const HUD_ZEMIN = 'rgba(6,12,22,.72)';
 function kontur(c, s, x, y, size, glow) {
-  c.save(); c.lineJoin = 'round'; c.lineWidth = Math.max(Math.min(size * 0.4, 20), 4.2 / sc); c.strokeStyle = 'rgba(4,10,20,.85)';   // ekranda her yanda en az 2 nokta
+  c.save(); c.lineJoin = 'round'; c.lineWidth = Math.max(Math.min(size * 0.4, 20), 5 / sc); c.strokeStyle = 'rgba(4,10,20,.92)';   // ekranda her yanda en az 2,5 nokta
   c.shadowColor = glow; c.shadowBlur = size * 0.5 * Math.min(1, sc * dpr); c.strokeText(s, x, y); c.restore();
 }
 function txt(s, x, y, size, col, align, weight, glow, c2) {
@@ -1173,7 +1173,7 @@ function update(dt) {
       if (e.dropT <= 0 && e.x < W - 60 && e.x > 60) { e.dropT = Math.max(1.2, 2.6 - d * 0.1); G.en.push({ type: 'mine', x: e.x, y: e.y + 70, vy: 60, hp: 1, r: 13, hit: 0, pts: 50 }); }
     } else if (e.type === 'mine') {
       e.vy = Math.min(150, e.vy + 40 * dt); e.y += e.vy * dt; e.x -= 30 * dt;
-      if (e.y >= GROUND - 6) { e.dead = true; G.earth = Math.max(0, G.earth - 5); explode(e.x, GROUND - 10, 1.2); part({ x: e.x, y: GROUND - 6, ring: true, life: 0.5, max: 0.5, r: 10, R: 120, col: '255,170,80', flat: true }); G.shake = Math.max(G.shake, 0.3); sfx('boom'); floatText(e.x, GROUND - 60, '-5%', '#ff7060'); if (G.earth <= 0) finish('over', 'earth'); }
+      if (e.y >= GROUND - 6) { e.dead = true; G.earth = Math.max(0, G.earth - 5); explode(e.x, GROUND - 10, 1.2); part({ x: e.x, y: GROUND - 6, ring: true, life: 0.5, max: 0.5, r: 10, R: 120, col: '255,170,80', flat: true }); G.shake = Math.max(G.shake, 0.3); sfx('boom'); floatText(e.x, GROUND - 60, '-5%', '#ff9a8a'); if (G.earth <= 0) finish('over', 'earth'); }
     } else if (e.type === 'dart') {
       e.stT += dt;
       if (e.st === 'in') { e.x -= e.spd * dt; if (e.x < W - 260 - Math.random() * 200 || e.stT > 3) { e.st = 'aim'; e.stT = 0; } }
@@ -1183,7 +1183,7 @@ function update(dt) {
       if (e.rise) { e.vy += 330 * dt; if (e.vy > 0) { e.rise = false; const tx = rnd(80, W - 260), vy = 100 + d * 6, tt = (GROUND - e.y) / vy; e.vy = vy; e.vx = (tx - e.x) / tt; } }
       e.x += e.vx * dt; e.y += e.vy * dt; e.trailT -= dt;
       if (e.trailT <= 0) { e.trailT = 0.03; part({ x: e.x - e.vx * 0.12, y: e.y - e.vy * 0.12, vx: rnd(-10, 10), vy: rnd(-10, 10), life: 0.9, max: 0.9, r: rnd(4, 8), col: '140,140,150', smoke: true, drag: 1 }); }
-      if (!e.rise && e.y >= GROUND - 8) { e.dead = true; G.earth = Math.max(0, G.earth - 10); groundImpact(e.x); floatText(e.x, GROUND - 80, '-10%', '#ff7060'); if (G.earth <= 0) finish('over', 'earth'); }
+      if (!e.rise && e.y >= GROUND - 8) { e.dead = true; G.earth = Math.max(0, G.earth - 10); groundImpact(e.x); floatText(e.x, GROUND - 80, '-10%', '#ff9a8a'); if (G.earth <= 0) finish('over', 'earth'); }
     } else if (e.type === 'gun') {
       e.life -= dt;
       if (e.life > 0) e.x = lerp(e.x, e.tx, Math.min(1, dt * 1.4)); else e.x += 220 * dt;
