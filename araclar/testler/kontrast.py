@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Okunurluk denetimi (G154): menülerde, Ayarlar'da ve UÇUŞ SIRASINDA her yazı, gerçekte üstünde durduğu zemine göre ölçülür.
 İki ölçüm vardır. OLC: sayfa (DOM) yazıları (Ayarlar, pencereler, gizlilik sayfası). TUVAL: oyunun tuvale çizdiği her yazı (fillText/strokeText);
-yazı çizilmeden hemen önceki ve sonraki gerçek noktalar okunur, yazı rengi harflerin 1-3 nokta çevresindeki gerçek noktalarla karşılaştırılır.
+yazı çizilmeden hemen önceki ve sonraki gerçek noktalar okunur, yazı rengi harflerin hemen çevresindeki (en çok 3 CSS noktası) gerçek noktalarla karşılaştırılır.
 Gölge ve kontur ancak o çevreyi gerçekten değiştiriyorsa sayılır. Grafik Düşük'te oyun gölge çizmez, bu yüzden iki kademe de ölçülür.
 Normal yazı en az 4,5:1, büyük/kalın en az 3:1 (boy, ekranda göründüğü CSS noktasıdır). Aydınlık ve koyu tema, dik ve yatay telefon.
 Tema yalnız Ayarlar katmanını değiştirir; tuval iki temada aynıdır.
@@ -61,17 +61,19 @@ TUVAL = r"""(() => {
   // Sütun sütun (bir harf eni) en kötü karşıtlık: her sütunda yazının en açık/en koyu %10'u × çevrenin en kötü %10'u.
   function enKotu(yazi, zemin, m, w, h, r, dilim) {
     let kotu = 99, say = 0; enKotu.yer = '';
-    const yakin = new Uint8Array(w * h);   // harfe değmeyen ama r nokta içinde olan yerler
+    const yakin = new Uint8Array(w * h);   // harfin 2 ile r nokta ötesi (1: ölçülür, 2: harfe bitişik)
+    // Harfe bitişik nokta sayılmaz: tarayıcı aynı yazıyı iki tuvalde bir nokta kaydırabilir, o zaman harfin kendi yumuşak kenarı zemin sanılır.
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[(y * w + x) * 4 + 3] > 40) for (let j = Math.max(0, y - r); j <= Math.min(h - 1, y + r); j++) for (let i = Math.max(0, x - r); i <= Math.min(w - 1, x + r); i++) yakin[j * w + i] = 1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[(y * w + x) * 4 + 3] > 0) for (let j = Math.max(0, y - 1); j <= Math.min(h - 1, y + 1); j++) for (let i = Math.max(0, x - 1); i <= Math.min(w - 1, x + 1); i++) yakin[j * w + i] = 2;
     for (let x0 = 0; x0 < w; x0 += dilim) {
       const y = [], z = [], zk = [];
-      for (let j = 0; j < h; j++) for (let i = x0; i < Math.min(w, x0 + dilim); i++) { const k = j * w + i, a = m[k * 4 + 3]; if (a > 200) y.push(lum(yazi, k * 4)); else if (a === 0 && yakin[k]) { z.push(lum(zemin, k * 4)); zk.push(k) } }
+      for (let j = 0; j < h; j++) for (let i = x0; i < Math.min(w, x0 + dilim); i++) { const k = j * w + i, a = m[k * 4 + 3]; if (a > 200) y.push(lum(yazi, k * 4)); else if (yakin[k] === 1) { z.push(lum(zemin, k * 4)); zk.push(k) } }
       if (y.length < 4 || z.length < 6) continue; say++;
       y.sort((a, b) => a - b);
       for (const t of [yuzde(y, .1), yuzde(y, .9)]) {
         const o = yuzde(z.map(v => oran(t, v)).sort((a, b) => a - b), .1); if (o >= kotu) continue; kotu = o;
-        const v = zk.filter((k, i) => oran(t, z[i]) <= o), k = v[0], bitisik = v.filter(k => [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1].some(d => m[(k + d) * 4 + 3] > 0)).length;
-        enKotu.yer = `+${k % w},${Math.floor(k / w)} zemin rgb(${zemin[k * 4]},${zemin[k * 4 + 1]},${zemin[k * 4 + 2]}); çevrede ${v.length}/${z.length} nokta, ${bitisik} harfe bitişik`;   // bulguyu bulmak için: yazı kutusundaki yeri
+        const v = zk.filter((k, i) => oran(t, z[i]) <= o), k = v[0];
+        enKotu.yer = `+${k % w},${Math.floor(k / w)} zemin rgb(${zemin[k * 4]},${zemin[k * 4 + 1]},${zemin[k * 4 + 2]}); çevrede ${v.length}/${z.length} nokta`;   // bulguyu bulmak için: yazı kutusundaki yeri
       }
     }
     return say ? kotu : null;
