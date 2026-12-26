@@ -177,7 +177,7 @@ function YK() { try { return window.YaziBoyutu ? clamp(YaziBoyutu.carpan(), 0.85
    Gölgeye güvenilmez: Grafik Düşük'te çizilmez, renkli parıltı da yazının çevresini açar. */
 const HUD_ZEMIN = 'rgba(6,12,22,.72)';
 function kontur(c, s, x, y, size, glow) {
-  c.save(); c.lineJoin = 'round'; c.lineWidth = Math.max(Math.min(size * 0.4, 20), 5 / sc); c.strokeStyle = 'rgba(4,10,20,.92)';   // ekranda her yanda en az 2,5 nokta
+  c.save(); c.lineJoin = 'round'; c.lineWidth = Math.max(Math.min(size * 0.4, 20), 4.2 / sc); c.strokeStyle = 'rgba(4,10,20,.85)';   // ekranda her yanda en az 2 nokta
   c.shadowColor = glow; c.shadowBlur = size * 0.5 * Math.min(1, sc * dpr); c.strokeText(s, x, y); c.restore();
 }
 function txt(s, x, y, size, col, align, weight, glow, c2) {
