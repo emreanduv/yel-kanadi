@@ -1,0 +1,97 @@
+{
+  "name": "yel-kanadi-desktop",
+  "productName": "Yel Kanadi",
+  "version": "1.0.14",
+  "description": "Yel Kanadı, yandan kaydırmalı uçuş ve savunma oyunu",
+  "author": "Mr. Anduv!",
+  "homepage": "https://github.com/emreanduv",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64 --publish never",
+    "dist:mac": "electron-builder --mac --universal --publish never",
+    "dist:linux": "electron-builder --linux --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.anduv.yelkanadi.desktop",
+    "productName": "Yel Kanadi",
+    "copyright": "© 2026 Mr. Anduv!",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "oyun.json",
+      "build/icon.png",
+      "www/**/*",
+      "!www/**/*.map"
+    ],
+    "electronLanguages": [
+      "tr",
+      "en-US"
+    ],
+    "icon": "build/icon.png",
+    "win": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "executableName": "YelKanadi",
+      "artifactName": "windows-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
+      "category": "public.app-category.arcade-games",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "macos-${version}.${ext}",
+      "extendInfo": {
+        "CFBundleDisplayName": "Yel Kanadı"
+      }
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "executableName": "YelKanadi",
+      "category": "Game",
+      "artifactName": "linux-${version}.${ext}",
+      "desktop": {
+        "entry": {
+          "Name": "Yel Kanadı",
+          "Categories": "Game;ArcadeGame;"
+        }
+      }
+    }
+  }
+}
