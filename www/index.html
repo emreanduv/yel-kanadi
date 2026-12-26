@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<script src="ses-kurtarici.js?v=6"></script><script src="ses-ayar.js"></script><script src="grafik-ayar.js"></script><script src="web-kilit.js"></script><script src="titresim.js"></script><script src="ornek-ses.js"></script><script src="muzik/mranduv-fm.js"></script>
+<script src="ses-kurtarici.js?v=6"></script><script src="ses-ayar.js"></script><script src="grafik-ayar.js"></script><script src="yazi-boyutu.js"></script><script src="ayarlar.js"></script><script src="web-kilit.js"></script><script src="titresim.js"></script><script src="ornek-ses.js"></script><script src="muzik/mranduv-fm.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Yel Kanadı</title>
@@ -16,10 +16,23 @@
 <style>
 html,body{margin:0;height:100%;background:#04060c;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 canvas{position:absolute;left:0;top:0;display:block}
+/* Ayarlar katmanı (G162: ortak ayarlar.js, CBM düzeni) */
+#ayarKat{position:fixed;inset:0;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;z-index:50;font-family:"Exo 2","Trebuchet MS",sans-serif;padding:calc(12px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 12px calc(12px + env(safe-area-inset-left,0px));background:#efe7d6;-webkit-user-select:text;user-select:text}
+#ayarKat.koyu{background:#0b1620}
+#ayarKat .ay-kutu{max-width:780px;margin:0 auto}
+#ayarKat .ay-bas{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+#ayarKat .ay-bas h2{margin:0;font-size:24px;font-weight:900;flex:1;color:#1d2b38}
+#ayarKat.koyu .ay-bas h2{color:#eafffc}
+#ayarKat .ay-geri{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid #0fa3a0;background:#2fe3cf;color:#05252a;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+#ayarKat .ay-surum{text-align:center;font-size:13px;color:#5c5950;margin:0 0 16px}
+#ayarKat.koyu .ay-surum{color:#b4c2bb}
+#ayarKat button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+.mra-ay-tost,.mra-ay-perde{font-family:"Exo 2","Trebuchet MS",sans-serif}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="ayarKat" role="dialog" aria-modal="true"><div class="ay-kutu"><div class="ay-bas"><h2 id="ayarBas"></h2><button type="button" class="ay-geri" id="ayarGeri"></button></div><div id="ayarKok"></div><p class="ay-surum" id="ayarSurum"></p></div></div>
 <script>
 'use strict';
 /* =========================================================
@@ -50,7 +63,7 @@ addEventListener('resize', resize);
 /* ---------------- Kayıt ---------------- */
 const SAVE_KEY = 'yelkanadi_v1';
 let save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0, lang: null, rateAsks: 0, rated: 0 };
-const SURUM = '1.0.13';
+const SURUM = '1.0.14';
 /* ---------------- Tam Sürüm (G142 38 kuralı: ilk 38 bölüm ücretsiz; 38'i geçmiş, satın almamış oyuncuya bir sonraki 38 katında kilit; devamı tek seferlik 1,99 $) ---------------- */
 const PRODUCT = 'com.anduv.yelkanadi.tamsurum';
 const freeLevels = () => { if (!save.sinir38) { save.sinir38 = 38 * Math.max(1, Math.ceil((save.unlocked || 1) / 38)); persist(); } return save.sinir38; };
@@ -157,6 +170,8 @@ function pn(x, seed, amps) { let v = 0; for (let k = 0; k < amps.length; k++) v 
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function grad(c, x0, y0, x1, y1, stops) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach((s, i) => g.addColorStop(Array.isArray(s) ? s[0] : i / (stops.length - 1), Array.isArray(s) ? s[1] : s)); return g; }
 function rgrad(c, x, y, r0, r1, stops) { const g = c.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(s => g.addColorStop(s[0], s[1])); return g; }
+/* Yazı boyutu (G164): menü düğmeleri, açıklamalar ve bildirim çarpanla büyür; düğmeye sığmazsa küçülür. Oyun içi HUD sabit. */
+function YK() { try { return window.YaziBoyutu ? clamp(YaziBoyutu.carpan(), 0.85, 1.3) : 1; } catch (e) { return 1; } }
 function txt(s, x, y, size, col, align, weight, glow, c2) {
   const c = c2 || ctx;
   c.font = `${weight || 700} ${size}px ${FONT}`; c.textAlign = align || 'center'; c.textBaseline = 'middle';
@@ -164,6 +179,7 @@ function txt(s, x, y, size, col, align, weight, glow, c2) {
   c.fillStyle = col; c.fillText(s, x, y); c.shadowBlur = 0;
 }
 function wrapText(s, x, y, maxW, size, col, lh) {
+  size = Math.round(size * YK()); if (lh) lh *= YK();
   ctx.font = `600 ${size}px ${FONT}`; const words = s.split(' '); let line = '', lines = [];
   for (const w of words) { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test; }
   if (line) lines.push(line);
@@ -595,8 +611,9 @@ let overlay = null, eraseArm = 0, noteMsg = null;
 function fmKur() { if (!window.MrAnduvFM) return; MrAnduvFM.sustur(!save.sound); MrAnduvFM.kur({ taban: 'muzik/', dil: lang || 'tr' }).then(() => { if (screen !== 'game') MrAnduvFM.acilis(); }); }
 setTimeout(() => { if (save.lang) fmKur(); }, 0);
 function setLang(l) { lang = l === 'en' ? 'en' : 'tr'; save.lang = lang; persist(); try { document.documentElement.lang = lang; } catch (e) {} fmKur(); }
-function openOverlay(k) { overlay = k; eraseArm = 0; navKey = ''; if (k === 'rate') { save.rateAsks = (save.rateAsks || 0) + 1; persist(); } }
-function closeOverlay() { overlay = null; eraseArm = 0; navKey = ''; }
+function openOverlay(k) { if (overlay === 'settings' && k !== 'settings') ayarGizle(); overlay = k; eraseArm = 0; navKey = ''; if (k === 'settings') ayarAc(); if (k === 'rate') { save.rateAsks = (save.rateAsks || 0) + 1; persist(); } }
+function closeOverlay() { if (overlay === 'settings') ayarGizle(); overlay = null; eraseArm = 0; navKey = ''; }
+function overlayGeri() { if (overlay === 'settings' && window.AyarEkrani) AyarEkrani.cik(closeOverlay); else closeOverlay(); }
 /* ---------------- Adım adım rehber (Testers Community, 23 Ara 2026): oyuncu yapana kadar kalır, "Rehberi atla" ---------------- */
 const RB_ADIM = ['move', 'fire', 'war', 'spec'];
 function rbKayit() { if (!save.rb) save.rb = {}; return save.rb; }
@@ -645,7 +662,7 @@ function rbCiz(time) {
 /* ---------------- Android geri tuşu (Testers Community, 23 Ara 2026) ---------------- */
 function geriTusu() {
   if (overlay === 'exit') { closeOverlay(); return; }
-  if (overlay) { closeOverlay(); return; }
+  if (overlay) { overlayGeri(); return; }
   if (screen === 'game' && G) {
     if (G.state === 'play') { G.state = 'pause'; return; }
     if (G.state === 'pause') { G.state = 'play'; return; }
@@ -681,36 +698,75 @@ function mailUs(konu) {
 function eraseData() {
   if (!eraseArm) { eraseArm = 1; setTimeout(() => { eraseArm = 0; }, 4000); return; }
   eraseArm = 0;
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) {} try { window.GrafikAyar && GrafikAyar.ayarla('oto'); } catch (e) {}
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {} try { window.GrafikAyar && GrafikAyar.ayarla('oto'); } catch (e) {} try { window.YaziBoyutu && YaziBoyutu.ayarla('oto'); } catch (e) {}
   try { if (window.BildirimOrtak) BildirimOrtak.sil(); } catch (e) {}
   const l = lang; save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0, lang: l, rateAsks: 0, rated: 0, full: save.full ? 1 : 0 }; persist(); setSound(true);
   note(t('erased'));
 }
 function onOff(v) { return v ? t('on') : t('off'); }
+/* ---------------- Ayarlar ekranı (G162 CBM düzeni, G163 Otomatik, G164 Yazı boyutu; Emre 26 Ara 2026: ayarlar bütün ürünlerde eşit) ---------------- */
+if (window.YaziBoyutu) YaziBoyutu.kur({ hazir: true });
+const ayarKat = document.getElementById('ayarKat');
+const AYT = {
+  tr: { oyun: '🎮 Oyun', ses: '🔈 Ses', sesA: 'Oyunun bütün sesi. Kapalıyken müzik ve efektler susar.', dilA: 'Oyunun dili.',
+    tema: '🌓 Tema', temaA: 'Ayarlar ve menü ekranlarının rengi. Sistem telefonun koyu/aydınlık ayarına uyar.', sis: 'Sistem', acik: 'Aydınlık', koyu: 'Koyu',
+    tit: '📳 Titreşim', titA: 'İsabet ve patlamalarda telefon titrer.', bil: '🔔 Bildirimler', bilA: 'Günlük görev ve yeni bölüm hatırlatmaları.',
+    tam: '★ Tam Sürüm', tamA: 'Bütün bölümler ve modlar, tek sefer ödeme.', tamVar: 'Tam Sürüm açık. Teşekkürler!', al: 'Satın al', geriYukle: 'Geri yükle',
+    yardim: '💬 Yardım ve destek', nasil: '❓ Nasıl Oynanır', nasilA: 'Kontroller, ipuçları ve rehber.', ac: 'Aç',
+    puan: '⭐ Puan ver', puanA: 'Beğendiysen mağazada bir puan çok yardımcı olur.', oner: '📣 Arkadaşına öner', onerA: 'Oyunu bir arkadaşına gönder.', gonder: 'Gönder',
+    yaz: '✉️ Bize yaz', yazA: 'Hata, öneri ya da soru: doğrudan yapımcıya gider.', diger: '🎲 Diğer oyunlarımız', digerA: 'Mr. Anduv! oyunları ve uygulamaları.', gor: 'Gör',
+    lis: '📜 Lisanslar ve kaynaklar', sil: '🗑️ Verilerimi sil', silA: 'İlerleme, yıldızlar ve ayarlar silinir. Tam Sürüm kalır.', silB: 'Sil', silE: 'Emin misin? Bir daha bas' },
+  en: { oyun: '🎮 Game', ses: '🔈 Sound', sesA: 'All game sound. When off, music and effects are silent.', dilA: 'The game language.',
+    tema: '🌓 Theme', temaA: 'Colour of the settings and menu screens. System follows your phone’s dark/light setting.', sis: 'System', acik: 'Light', koyu: 'Dark',
+    tit: '📳 Vibration', titA: 'The phone vibrates on hits and explosions.', bil: '🔔 Notifications', bilA: 'Daily mission and new level reminders.',
+    tam: '★ Full Version', tamA: 'Every level and mode, one-time payment.', tamVar: 'Full Version is on. Thank you!', al: 'Buy', geriYukle: 'Restore',
+    yardim: '💬 Help and support', nasil: '❓ How to Play', nasilA: 'Controls, tips and the guide.', ac: 'Open',
+    puan: '⭐ Rate', puanA: 'If you like it, a store rating helps a lot.', oner: '📣 Tell a friend', onerA: 'Send the game to a friend.', gonder: 'Send',
+    yaz: '✉️ Write to us', yazA: 'Bug, idea or question: goes straight to the developer.', diger: '🎲 Our other games', digerA: 'Mr. Anduv! games and apps.', gor: 'See',
+    lis: '📜 Licences and sources', sil: '🗑️ Erase my data', silA: 'Progress, stars and settings are erased. Full Version stays.', silB: 'Erase', silE: 'Sure? Tap again' }
+};
+function at(k) { return (AYT[lang] || AYT.tr)[k]; }
+function temaKoyu() { const v = save.tema || 'oto'; if (v === 'koyu') return true; if (v === 'acik') return false; try { return matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return true; } }
+function acKap(k, bas, aci, oku, yaz, goster) { return { k, baslik: bas, aciklama: aci, secenekler: [['1', t('on')], ['0', t('off')]], oku: () => oku() ? '1' : '0', yaz: v => yaz(v === '1'), goster }; }
+function ayrilVe(fn) { return () => AyarEkrani.cik(fn); }   // Ayarlar'dan başka ekrana: kaydedilmemiş değişiklik varsa sorar
+function ayarAc() {
+  if (!window.AyarEkrani) return;
+  ayarKat.style.display = 'block'; ayarKat.classList.toggle('koyu', temaKoyu());
+  document.getElementById('ayarBas').textContent = t('settings');
+  const gb = document.getElementById('ayarGeri'); gb.textContent = '‹ ' + t('back'); gb.onclick = overlayGeri;
+  document.getElementById('ayarSurum').textContent = `${t('version')} ${SURUM}`;
+  const oyun = [
+    { k: 'dil', baslik: '🌐 Dil · Language', aciklama: at('dilA'), secenekler: [['tr', '🇹🇷 Türkçe'], ['en', '🇬🇧 English']], oku: () => lang, yaz: v => setLang(v), son: true, ceviriYok: true },
+    { k: 'tema', baslik: at('tema'), aciklama: at('temaA'), secenekler: [['oto', at('sis')], ['acik', at('acik')], ['koyu', at('koyu')]], oku: () => save.tema || 'oto', yaz: v => { save.tema = v; persist(); } },
+    AyarEkrani.ortak.yazi(),
+    acKap('ses', at('ses'), at('sesA'), () => save.sound, v => setSound(v)),
+    AyarEkrani.ortak.muzik(), AyarEkrani.ortak.efekt(), AyarEkrani.ortak.grafik(),
+    acKap('tit', at('tit'), at('titA'), () => !window.Titresim || Titresim.acik(), v => { if (window.Titresim && Titresim.acik() !== v) Titresim.ayarla(v); }, () => !!window.Titresim),
+    acKap('bil', at('bil'), at('bilA'), () => BildirimOrtak.acikMi(), v => { if (BildirimOrtak.acikMi() !== v) BildirimOrtak.degistir(); }, () => !!(window.BildirimOrtak && BildirimOrtak.var()))
+  ];
+  const gruplar = [{ baslik: at('oyun'), satirlar: oyun }];
+  if (save.full) gruplar.push({ baslik: at('tam'), satirlar: [{ baslik: at('tam'), aciklama: at('tamVar') }] });
+  else if (SATIS() && !(window.WebKilit && WebKilit.var())) gruplar.push({ baslik: at('tam'), satirlar: [{ baslik: at('tam'), aciklama: at('tamA'), dugmeler: [[at('al'), ayrilVe(openFull)], [at('geriYukle'), () => restoreFull(true)]] }] });
+  const yr = [{ baslik: at('nasil'), aciklama: at('nasilA'), dugmeler: [[at('ac'), ayrilVe(() => openOverlay('help'))]] }];
+  if (rateVar()) yr.push({ baslik: at('puan'), aciklama: at('puanA'), dugmeler: [[at('puan').replace(/^\S+ /, ''), rateNow]] });
+  yr.push({ baslik: at('oner'), aciklama: at('onerA'), dugmeler: [[at('gonder'), () => shareGame(0)]] },
+    { baslik: at('yaz'), aciklama: at('yazA'), dugmeler: [[at('gonder'), () => mailUs('')]] });
+  if (window.Vitrin && Vitrin.liste().length) yr.push({ baslik: at('diger'), aciklama: at('digerA'), dugmeler: [[at('gor'), ayrilVe(() => { closeOverlay(); Vitrin.ac(); })]] });
+  yr.push({ baslik: at('lis'), aciklama: t('lisans') },
+    { baslik: at('sil'), aciklama: at('silA'), dugmeler: [[eraseArm ? at('silE') : at('silB'), () => { eraseData(); ayarAc(); if (eraseArm) setTimeout(() => { if (overlay === 'settings' && !eraseArm) ayarAc(); }, 4100); }, 'kirmizi']] });
+  gruplar.push({ baslik: at('yardim'), satirlar: yr });
+  AyarEkrani.ac(document.getElementById('ayarKok'), { dil: () => lang, koyu: temaKoyu, gruplar, kaydedildi: () => ayarAc() });
+}
+function ayarGizle() { ayarKat.style.display = 'none'; try { document.activeElement && document.activeElement.blur(); } catch (e) {} }
+function ayarOdak(d) {
+  const l = [...ayarKat.querySelectorAll('button:not([disabled])')]; if (!l.length) return;
+  const i = l.indexOf(document.activeElement), n = l[(i + d + l.length) % l.length] || l[0];
+  n.focus(); n.scrollIntoView({ block: 'nearest' });
+}
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (overlay === 'settings') ayarKat.classList.toggle('koyu', temaKoyu()); }); } catch (e) {}
 function drawOverlay(time) {
   if (overlay === 'settings') {
-    const VT = window.Vitrin && Vitrin.liste().length ? 66 : 0, { x, y } = panel(760, 646 + VT);
-    txt(t('settings').toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US'), W / 2, y + 50, 34, '#eafffc', 'center', 900, TURQ);
-    const c1 = x + 50, c2 = x + 400, bw = 310, bh = 54;
-    // Sol sütun (G150): Dil, Ses, Müzik, Ses efektleri, Titreşim, Bildirimler; sıkışık satırlar (56 px aralık)
-    const L1 = [[`${t('langL')}: ${lang === 'tr' ? 'Türkçe' : 'English'}`, () => setLang(lang === 'tr' ? 'en' : 'tr')],
-      [`${t('sound')}: ${onOff(save.sound)}`, () => setSound(!save.sound)]];
-    if (window.SesAyar) L1.push([`${t('muzikL')}: ${onOff(SesAyar.muzik())}`, () => SesAyar.ayarla('muzik', !SesAyar.muzik())], [`${t('efektL')}: ${onOff(SesAyar.efekt())}`, () => SesAyar.ayarla('efekt', !SesAyar.efekt())]);
-    if (window.GrafikAyar) L1.push([GrafikAyar.etiket(), () => GrafikAyar.dongu()]);   // G152: Otomatik / Düşük / Orta / Yüksek
-    L1.push([`${t('vib')}: ${onOff(!window.Titresim || Titresim.acik())}`, () => { if (window.Titresim) Titresim.ayarla(!Titresim.acik()); }]);
-    if (window.BildirimOrtak && BildirimOrtak.var()) L1.push([`${t('notif')}: ${onOff(BildirimOrtak.acikMi())}`, () => BildirimOrtak.degistir()]);
-    L1.forEach((b, i) => button(c1, y + 92 + i * 56, bw, 48, b[0], b[1], { size: 19 }));
-    button(c2, y + 96, bw, bh, t('help'), () => openOverlay('help'), { size: 20 });
-    if (rateVar()) button(c2, y + 162, bw, bh, t('rate'), rateNow, { size: 20 });
-    button(c2, y + (rateVar() ? 228 : 162), bw, bh, t('share'), () => shareGame(0), { size: 20 });
-    button(c2, y + (rateVar() ? 294 : 228), bw, bh, t('mail'), () => mailUs(''), { size: 20 });
-    if (VT) button(c2, y + (rateVar() ? 360 : 294), bw, bh, Vitrin.yazi('satir'), () => Vitrin.ac(), { size: 20 });
-    if (save.full) txt('★ ' + t('fullOn'), W / 2, y + 466 + VT, 19, '#ffd24a', 'center', 800);
-    else if (SATIS() && !(window.WebKilit && WebKilit.var())) { button(c1, y + 440 + VT, bw, 50, '★ ' + t('fullChip'), openFull, { size: 18 }); button(c2, y + 440 + VT, bw, 50, t('restoreS'), () => restoreFull(true), { size: 18 }); }
-    button(c1, y + 506 + VT, bw, 50, eraseArm ? t('eraseSure') : t('erase'), eraseData, { size: 18 });
-    if (eraseArm) { ctx.strokeStyle = '#ff6a5a'; ctx.lineWidth = 2; rr(ctx, c1, y + 506 + VT, bw, 50, 14); ctx.stroke(); }
-    button(c2, y + 506 + VT, bw, 50, t('back'), closeOverlay, { primary: true, size: 22 });
-    txt(`${t('version')} ${SURUM}  ·  Bir Mr. Anduv! yapımıdır.`, W / 2, y + 594 + VT, 15, 'rgba(255,255,255,.6)', 'center', 700);
+    // Ayarlar DOM katmanında (ayarAc); tuvalde yalnız oyun arkada kalır
   } else if (overlay === 'full') {
     const { x, y } = panel(720, 520);
     txt('★ ' + t('fullT').toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US'), W / 2, y + 52, 36, '#ffe39a', 'center', 900, '#ffb02a');
@@ -801,6 +857,7 @@ function musicTick() {
 const keys = {};
 addEventListener('keydown', e => {
   ensureAudio(); keys[e.code] = true;
+  if (overlay === 'settings') { if (e.code === 'Escape') { e.preventDefault(); overlayGeri(); } return; }
   if (overlay && (e.code === 'Escape' || e.code === 'Backspace')) { e.preventDefault(); closeOverlay(); return; }
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   const inMenu = overlay || (!(screen === 'game' && G && G.state === 'play') && screen !== 'intro');
@@ -864,6 +921,7 @@ function pollPad() {
   if (Object.keys(pr).some(k => pr[k]) || ax || ay || st.rt) { ensureAudio(); isTouch = false; }
   // menü / duraklatma / sonuç
   const playing = screen === 'game' && G && G.state === 'play';
+  if (overlay === 'settings') { if (pr.np) ayarOdak(-1); if (pr.nn) ayarOdak(1); if (pr.a && document.activeElement && ayarKat.contains(document.activeElement)) document.activeElement.click(); if (pr.bb || pr.start) overlayGeri(); return; }
   if (overlay) { if (pr.np) navInput('prev'); if (pr.nn) navInput('next'); if (pr.a) navInput('a'); if (pr.bb || pr.start) closeOverlay(); return; }
   if (screen === 'intro') { if (pr.a || pr.start) nextPanel(); if (pr.bb) { save.seenIntro = true; persist(); newGame('career', 1); } return; }
   if (!playing) {
@@ -884,7 +942,9 @@ function button(x, y, w, h, label, fn, opt) {
   rr(c, x, y, w, h, opt.r || 14); c.fill(); c.shadowBlur = 0;
   c.strokeStyle = disabled ? 'rgba(255,255,255,.1)' : active || primary ? 'rgba(200,255,250,.9)' : 'rgba(255,255,255,.22)'; c.lineWidth = active ? 2.5 : 1.5; c.stroke();
   if (navMode && idx === focusIdx) { c.strokeStyle = '#ffd24a'; c.lineWidth = 3.5; rr(c, x - 6, y - 6, w + 12, h + 12, (opt.r || 14) + 5); c.stroke(); }
-  txt(label, x + w / 2, y + h / 2 + 1, opt.size || 26, disabled ? 'rgba(255,255,255,.35)' : primary ? '#05252a' : '#eaf6ff', 'center', opt.weight || 800);
+  let fs = Math.round((opt.size || 26) * YK()); c.font = `${opt.weight || 800} ${fs}px ${FONT}`;
+  while (fs > 11 && c.measureText(label).width > w - 14) { fs--; c.font = `${opt.weight || 800} ${fs}px ${FONT}`; }
+  txt(label, x + w / 2, y + h / 2 + 1, fs, disabled ? 'rgba(255,255,255,.35)' : primary ? '#05252a' : '#eaf6ff', 'center', opt.weight || 800);
   c.restore();
 }
 
