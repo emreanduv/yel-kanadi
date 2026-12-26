@@ -60,15 +60,19 @@ TUVAL = r"""(() => {
   const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }) };
   // Sütun sütun (bir harf eni) en kötü karşıtlık: her sütunda yazının en açık/en koyu %10'u × çevrenin en kötü %10'u.
   function enKotu(yazi, zemin, m, w, h, r, dilim) {
-    let kotu = 99, say = 0;
+    let kotu = 99, say = 0; enKotu.yer = '';
     const yakin = new Uint8Array(w * h);   // harfe değmeyen ama r nokta içinde olan yerler
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[(y * w + x) * 4 + 3] > 40) for (let j = Math.max(0, y - r); j <= Math.min(h - 1, y + r); j++) for (let i = Math.max(0, x - r); i <= Math.min(w - 1, x + r); i++) yakin[j * w + i] = 1;
     for (let x0 = 0; x0 < w; x0 += dilim) {
-      const y = [], z = [];
-      for (let j = 0; j < h; j++) for (let i = x0; i < Math.min(w, x0 + dilim); i++) { const k = j * w + i, a = m[k * 4 + 3]; if (a > 200) y.push(lum(yazi, k * 4)); else if (a === 0 && yakin[k]) z.push(lum(zemin, k * 4)) }
+      const y = [], z = [], zk = [];
+      for (let j = 0; j < h; j++) for (let i = x0; i < Math.min(w, x0 + dilim); i++) { const k = j * w + i, a = m[k * 4 + 3]; if (a > 200) y.push(lum(yazi, k * 4)); else if (a === 0 && yakin[k]) { z.push(lum(zemin, k * 4)); zk.push(k) } }
       if (y.length < 4 || z.length < 6) continue; say++;
       y.sort((a, b) => a - b);
-      for (const t of [yuzde(y, .1), yuzde(y, .9)]) kotu = Math.min(kotu, yuzde(z.map(v => oran(t, v)).sort((a, b) => a - b), .1));
+      for (const t of [yuzde(y, .1), yuzde(y, .9)]) {
+        const o = yuzde(z.map(v => oran(t, v)).sort((a, b) => a - b), .1); if (o >= kotu) continue; kotu = o;
+        const v = zk.filter((k, i) => oran(t, z[i]) <= o), k = v[0], bitisik = v.filter(k => [-w - 1, -w, -w + 1, -1, 1, w - 1, w, w + 1].some(d => m[(k + d) * 4 + 3] > 0)).length;
+        enKotu.yer = `+${k % w},${Math.floor(k / w)} zemin rgb(${zemin[k * 4]},${zemin[k * 4 + 1]},${zemin[k * 4 + 2]}); çevrede ${v.length}/${z.length} nokta, ${bitisik} harfe bitişik`;   // bulguyu bulmak için: yazı kutusundaki yeri
+      }
     }
     return say ? kotu : null;
   }
@@ -90,7 +94,7 @@ TUVAL = r"""(() => {
     yt.globalAlpha = c.globalAlpha; yt.globalCompositeOperation = c.globalCompositeOperation; yt.fillStyle = kontur ? c.strokeStyle : c.fillStyle; yt.fillRect(x - 4000, y - 400, 8000, 800);
     yap();
     b.maske = mt.getImageData(0, 0, w, h).data; b.sonra = c.getImageData(X, Y, w, h).data; b.tuval = c;
-    b.oran = enKotu(yt.getImageData(0, 0, w, h).data, b.sonra, b.maske, w, h, r, b.dilim);
+    b.oran = enKotu(yt.getImageData(0, 0, w, h).data, b.sonra, b.maske, w, h, r, b.dilim); b.yer = `${X},${Y} ` + enKotu.yer;
     if (kontur) { b.oran = null }   // tek başına kontur yazı sayılmaz; dolgusu ayrıca ölçülür
     O.liste.push(b);
   }
@@ -100,7 +104,7 @@ TUVAL = r"""(() => {
     if (b.bitti) return; b.bitti = true; if (b.sahne || b.oran === null) return;
     const d = b.tuval.getImageData(b.X, b.Y, b.w, b.h).data; let n = 0, f = 0;
     for (let i = 0; i < d.length; i += 4) if (b.maske[i + 3] > 128) { n++; if (Math.abs(d[i] - b.sonra[i]) + Math.abs(d[i + 1] - b.sonra[i + 1]) + Math.abs(d[i + 2] - b.sonra[i + 2]) > 90) f++ }
-    if (n && f / n > .08) { const s = enKotu(d, d, b.maske, b.w, b.h, b.r, b.dilim); if (s !== null && s < b.oran) { b.oran = s; b.ek = `  [üstüne çizilmiş: %${Math.round(100 * f / n)}]` } }
+    if (n && f / n > .08) { const s = enKotu(d, d, b.maske, b.w, b.h, b.r, b.dilim); if (s !== null && s < b.oran) { b.oran = s; b.yer = enKotu.yer; b.ek = `  [üstüne çizilmiş: %${Math.round(100 * f / n)}]` } }
   }
   window.__olcKare = () => {
     O = { liste: [], disarida: [] };
@@ -112,7 +116,7 @@ TUVAL = r"""(() => {
       panel.__olc = 1;
     }
     __kare(1); const { liste, disarida } = O; O = null; liste.forEach(sonHal);
-    const cikti = liste.map(b => ({ yazi: b.yazi, renk: b.renk, px: +b.px.toFixed(1), esik: b.esik, pasif: b.pasif, soluk: b.soluk, kontur: b.kontur, altta: !!b.altta, oran: b.oran === null ? null : +b.oran.toFixed(2), ek: b.ek || '' }));
+    const cikti = liste.map(b => ({ yazi: b.yazi, renk: b.renk, px: +b.px.toFixed(1), esik: b.esik, pasif: b.pasif, soluk: b.soluk, kontur: b.kontur, altta: !!b.altta, oran: b.oran === null ? null : +b.oran.toFixed(2), ek: (b.ek || '') + (b.oran !== null && b.oran < b.esik ? '  @' + b.yer : '') }));
     return { liste: cikti, disarida };
   };
 })();"""
