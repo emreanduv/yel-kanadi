@@ -1,0 +1,233 @@
+#!/usr/bin/env python3
+"""Okunurluk denetimi (G154): menülerde, Ayarlar'da ve UÇUŞ SIRASINDA her yazı, gerçekte üstünde durduğu zemine göre ölçülür.
+İki ölçüm vardır. OLC: sayfa (DOM) yazıları (Ayarlar, pencereler, gizlilik sayfası). TUVAL: oyunun tuvale çizdiği her yazı (fillText/strokeText);
+yazı çizilmeden hemen önceki ve sonraki gerçek noktalar okunur, yazı rengi harflerin 1-3 nokta çevresindeki gerçek noktalarla karşılaştırılır.
+Gölge ve kontur ancak o çevreyi gerçekten değiştiriyorsa sayılır. Grafik Düşük'te oyun gölge çizmez, bu yüzden iki kademe de ölçülür.
+Normal yazı en az 4,5:1, büyük/kalın en az 3:1 (boy, ekranda göründüğü CSS noktasıdır). Aydınlık ve koyu tema, dik ve yatay telefon.
+Tema yalnız Ayarlar katmanını değiştirir; tuval iki temada aynıdır.
+Kullanım: python3 araclar/testler/kontrast.py [www klasörü]; KARE=<klasör> kareleri yazar. Sorun varsa ya da uçuş/mola/sonuç ölçülemezse çıkış 1."""
+import os, sys, json
+from concurrent.futures import ThreadPoolExecutor
+from playwright.sync_api import sync_playwright
+KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+WWW = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(KOK, "www")
+# Sayfa (DOM) ölçümü: ortak gövde. Eklenen: üst öğelerin opacity'si yazıya işler; tuvalsiz sayfada (gizlilik) en alttaki zemin beyazdır, atlanmaz.
+OLC = r"""() => {
+  const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4 }; return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]) };
+  const renkler = s => [...s.matchAll(/rgba?\(([^)]+)\)/g)].map(m => { const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return [p[0],p[1],p[2],p.length>3?p[3]:1] });
+  const kar = (u,a) => [0,1,2].map(i => u[i]*u[3]+a[i]*(1-u[3]));
+  const tuvalVar = !!document.querySelector('canvas');
+  function zeminler(el) {   // olası zeminlerin listesi; altında yeterli dolgu yoksa null (yazı doğrudan sahnede)
+    const kat = []; let ort = 0;
+    for (let e = el; e; e = e.parentElement) {
+      const cs = getComputedStyle(e); let k = [];
+      if (/url\(/.test(cs.backgroundImage)) return null;
+      if (/gradient/.test(cs.backgroundImage)) k = renkler(cs.backgroundImage);
+      const c = renkler(cs.backgroundColor)[0]; if (!k.length && c && c[3] > 0) k = [c];
+      if (!k.length || (tuvalVar && (e === document.body || e === document.documentElement))) continue;
+      kat.push(k); ort = 1-(1-ort)*(1-Math.min(...k.map(x => x[3]))); if (ort > .985) break;
+    }
+    if (tuvalVar && ort < .5) return null;
+    let z = tuvalVar ? [[255,255,255],[0,0,0]] : [[255,255,255]];
+    for (const k of kat.reverse()) z = z.flatMap(a => k.map(u => kar(u,a))).filter((v,i,l) => l.findIndex(o => o.join() === v.join()) === i).slice(0,64);
+    return z;
+  }
+  const sorun = [], atlanan = [], gor = new Set(); let olculen = 0;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) {
+    const t = n.textContent.trim(), el = n.parentElement; if (!t || !el || gor.has(el) || /^(SCRIPT|STYLE|OPTION)$/.test(el.tagName)) continue; gor.add(el);
+    const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+    let gizli = false, pasif = false, op = 1; for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); op *= +s.opacity; if (s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) gizli = true; if (e.disabled) pasif = true; }
+    if (gizli || pasif) continue;
+    const cs = getComputedStyle(el), y = renkler(cs.color)[0], z = zeminler(el); if (!y || !z || y[3] === 0) { atlanan.push(t.slice(0,40)); continue; } olculen++; y[3] *= op;
+    const oran = Math.min(...z.map(b => { const a = lum(kar(y,b)), c = lum(b); return (Math.max(a,c)+.05)/(Math.min(a,c)+.05) }));
+    const px = parseFloat(cs.fontSize), esik = px >= 24 || (+cs.fontWeight >= 700 && px >= 18.66) ? 3 : 4.5;
+    if (oran < esik) { let k = el; while (k && !k.id) k = k.parentElement; sorun.push(`${oran.toFixed(2)} < ${esik}  #${k ? k.id : '?'} .${(''+el.className).slice(0,20)}  "${t.slice(0,40)}"  ${cs.color}`) }
+  }
+  return { olculen, sorun, atlanan };
+}"""
+# Sayfa betiklerinden önce çalışır: sabit tohum + elle ilerleyen saat (her koşu aynı uçuşu ölçer) ve tuval yazı ölçümü.
+TUVAL = r"""(() => {
+  let tohum = 1923; Math.random = () => { tohum = (tohum + 0x6D2B79F5) >>> 0; let t = tohum; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296 };
+  let T = 0; const q = []; window.requestAnimationFrame = f => { q.push(f); return q.length }; window.cancelAnimationFrame = () => {}; performance.now = () => T;
+  // Ölçülmeyen ara karelerde oyun ilerler ama çizilmez (yalnız hız için); çizilen son kare tamdır.
+  window.__kare = n => { const D = window.drawGame, bos = () => {}; for (let i = 0; i < (n || 1); i++) { if (D) window.drawGame = i < n - 1 ? bos : D; T += 33.333; for (const f of q.splice(0)) try { f(T) } catch (e) { console.error(e) } } };
+  let sahne = false; const P = CanvasRenderingContext2D.prototype, F = P.fillText, S = P.strokeText; let O = null;
+  const lin = []; for (let v = 0; v < 256; v++) { const x = v / 255; lin[v] = x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 }
+  const lum = (d, i) => .2126 * lin[d[i]] + .7152 * lin[d[i + 1]] + .0722 * lin[d[i + 2]];
+  const oran = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+  const yuzde = (l, p) => l[Math.min(l.length - 1, Math.floor(l.length * p))];
+  const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }) };
+  // Sütun sütun (bir harf eni) en kötü karşıtlık: her sütunda yazının en açık/en koyu %10'u × çevrenin en kötü %10'u.
+  function enKotu(yazi, zemin, m, w, h, r, dilim) {
+    let kotu = 99, say = 0;
+    const yakin = new Uint8Array(w * h);   // harfe değmeyen ama r nokta içinde olan yerler
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[(y * w + x) * 4 + 3] > 40) for (let j = Math.max(0, y - r); j <= Math.min(h - 1, y + r); j++) for (let i = Math.max(0, x - r); i <= Math.min(w - 1, x + r); i++) yakin[j * w + i] = 1;
+    for (let x0 = 0; x0 < w; x0 += dilim) {
+      const y = [], z = [];
+      for (let j = 0; j < h; j++) for (let i = x0; i < Math.min(w, x0 + dilim); i++) { const k = j * w + i, a = m[k * 4 + 3]; if (a > 200) y.push(lum(yazi, k * 4)); else if (a === 0 && yakin[k]) z.push(lum(zemin, k * 4)) }
+      if (y.length < 4 || z.length < 6) continue; say++;
+      y.sort((a, b) => a - b);
+      for (const t of [yuzde(y, .1), yuzde(y, .9)]) kotu = Math.min(kotu, yuzde(z.map(v => oran(t, v)).sort((a, b) => a - b), .1));
+    }
+    return say ? kotu : null;
+  }
+  function olc(c, ciz, s, x, y, en, kontur) {
+    const yap = () => en === undefined ? ciz.call(c, s, x, y) : ciz.call(c, s, x, y, en);
+    if (!O || !String(s).trim()) return yap();
+    if (!c.canvas.isConnected) { O.disarida.push(String(s)); return yap() }
+    const m = c.getTransform(), o = c.measureText(s), dpr = c.canvas.width / c.canvas.clientWidth, olcek = Math.hypot(m.a, m.b);
+    const boy = parseFloat(c.font.match(/([\d.]+)px/)[1]) * olcek, px = boy / dpr, kalin = parseInt(c.font) || (/bold/.test(c.font) ? 700 : 400);
+    const r = Math.max(2, Math.round(Math.min(boy * .15, 3 * dpr))), k = [[x - o.actualBoundingBoxLeft, y - o.actualBoundingBoxAscent], [x + o.actualBoundingBoxRight, y + o.actualBoundingBoxDescent]].map(p => [m.a * p[0] + m.c * p[1] + m.e, m.b * p[0] + m.d * p[1] + m.f]);
+    const X = Math.max(0, Math.floor(Math.min(k[0][0], k[1][0])) - r - 1), Y = Math.max(0, Math.floor(Math.min(k[0][1], k[1][1])) - r - 1), w = Math.min(c.canvas.width, Math.ceil(Math.max(k[0][0], k[1][0])) + r + 1) - X, h = Math.min(c.canvas.height, Math.ceil(Math.max(k[0][1], k[1][1])) + r + 1) - Y;
+    let u = null; try { u = UI[UI.length - 1] } catch (e) {}
+    const pasif = !!(u && u.disabled && x >= u.x && x <= u.x + u.w && y >= u.y && y <= u.y + u.h);
+    const b = { yazi: String(s), renk: typeof (kontur ? c.strokeStyle : c.fillStyle) === 'string' ? (kontur ? c.strokeStyle : c.fillStyle) : 'gradyan', px, esik: px >= 24 || (kalin >= 700 && px >= 18.66) ? 3 : 4.5, pasif, kontur, sahne, soluk: c.globalAlpha < .97, X, Y, w, h, r, dilim: Math.max(8, Math.round(boy)) };
+    if (w < 4 || h < 4) return yap();
+    const once = c.getImageData(X, Y, w, h), mt = tuval(w, h), yt = tuval(w, h);
+    for (const t of [mt, yt]) { if (t === yt) t.putImageData(once, 0, 0); t.setTransform(m.a, m.b, m.c, m.d, m.e - X, m.f - Y) }
+    mt.font = c.font; mt.textAlign = c.textAlign; mt.textBaseline = c.textBaseline; mt.fillStyle = mt.strokeStyle = '#fff'; mt.lineWidth = c.lineWidth; ciz.call(mt, s, x, y);
+    yt.globalAlpha = c.globalAlpha; yt.globalCompositeOperation = c.globalCompositeOperation; yt.fillStyle = kontur ? c.strokeStyle : c.fillStyle; yt.fillRect(x - 4000, y - 400, 8000, 800);
+    yap();
+    b.maske = mt.getImageData(0, 0, w, h).data; b.sonra = c.getImageData(X, Y, w, h).data; b.tuval = c;
+    b.oran = enKotu(yt.getImageData(0, 0, w, h).data, b.sonra, b.maske, w, h, r, b.dilim);
+    if (kontur) { b.oran = null }   // tek başına kontur yazı sayılmaz; dolgusu ayrıca ölçülür
+    O.liste.push(b);
+  }
+  P.fillText = function (s, x, y, en) { olc(this, F, s, x, y, en, false) };
+  P.strokeText = function (s, x, y, en) { olc(this, S, s, x, y, en, true) };
+  function sonHal(b) {   // yazının üstüne sonradan bir şey çizilmişse, o andaki gerçek noktalarla yeniden ölç (her yazı bir kez)
+    if (b.bitti) return; b.bitti = true; if (b.sahne || b.oran === null) return;
+    const d = b.tuval.getImageData(b.X, b.Y, b.w, b.h).data; let n = 0, f = 0;
+    for (let i = 0; i < d.length; i += 4) if (b.maske[i + 3] > 128) { n++; if (Math.abs(d[i] - b.sonra[i]) + Math.abs(d[i + 1] - b.sonra[i + 1]) + Math.abs(d[i + 2] - b.sonra[i + 2]) > 90) f++ }
+    if (n && f / n > .08) { const s = enKotu(d, d, b.maske, b.w, b.h, b.r, b.dilim); if (s !== null && s < b.oran) { b.oran = s; b.ek = `  [üstüne çizilmiş: %${Math.round(100 * f / n)}]` } }
+  }
+  window.__olcKare = () => {
+    O = { liste: [], disarida: [] };
+    if (!panel.__olc) {
+      const sar = (ad, f) => { const eski = window[ad]; window[ad] = function () { return f(() => eski.apply(this, arguments)) } };
+      sar('panel', g => { if (O) O.liste.forEach(b => { sonHal(b); b.altta = true }); return g() });   // pencerenin altında kalan yazı artık okunsun diye değil
+      sar('drawWorld', g => { sahne = true; try { return g() } finally { sahne = false } });            // yol kenarı panosu çizildiği anda ölçülür; önünden kanat ya da menü geçmesi bulgu değil
+      sar('drawHUD', g => { if (O) O.liste.forEach(sonHal); return g() });                              // uçan yazı: parlama ve karartmadan sonraki, göstergelerden önceki hali
+      panel.__olc = 1;
+    }
+    __kare(1); const { liste, disarida } = O; O = null; liste.forEach(sonHal);
+    const cikti = liste.map(b => ({ yazi: b.yazi, renk: b.renk, px: +b.px.toFixed(1), esik: b.esik, pasif: b.pasif, soluk: b.soluk, kontur: b.kontur, altta: !!b.altta, oran: b.oran === null ? null : +b.oran.toFixed(2), ek: b.ek || '' }));
+    return { liste: cikti, disarida };
+  };
+})();"""
+BOT = """(n) => { const D = window.drawGame; window.drawGame = () => {}; for (let i = 0; i < n; i++) {   // gerçek girdiyle uçuş: ateş basılı, en yakın düşmanın hizasına git; can biterse tazele
+  const p = G.p; let h = null, u = 1e9; for (const e of G.en) { if (e.x < p.x + 40 || e.x > W) continue; const d = Math.abs(e.y - p.y) + (e.x - p.x) * .3; if (d < u) { u = d; h = e } }
+  const ty = h ? h.y : 330 + Math.sin(G.t) * 150; keys.Space = true; keys.ArrowUp = ty < p.y - 14; keys.ArrowDown = ty > p.y + 14; keys.ArrowRight = p.x < 330; keys.ArrowLeft = p.x > 420;
+  if (p.hp < 2) p.hp = 3; if (G.earth < 25) G.earth = 90; __kare() } window.drawGame = D }"""
+GEREK = {"uçuş": ["earth", "score"], "mola": ["paused", "resume", "menu", "settings", "help"], "sonuç": ["menu"]}
+def kos(ayar):
+    tema, boy = ayar; cikti = []; sayac = {"uçuş": 0, "mola": 0, "sonuç": 0}
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        bag = b.new_context(viewport=boy, device_scale_factor=2, locale="tr-TR", color_scheme="dark" if tema == "koyu" else "light")
+        bag.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("file:", "data:", "blob:")) else r.abort())
+        pg = bag.new_page(); hatalar = []; pg.on("pageerror", lambda e: hatalar.append(str(e)[:200]))
+        pg.add_init_script(TUVAL); pg.goto("file://" + WWW + "/index.html"); pg.wait_for_timeout(700)
+        pg.evaluate("document.fonts.ready.then(() => 1)")
+        def olc(ad):
+            s = pg.evaluate(OLC); cikti.append((ad, s["olculen"], s["sorun"], s["atlanan"])); return s["olculen"]
+        solukta, tamda = {}, set()
+        def tuval(ad, tur=None):
+            s = pg.evaluate("__olcKare()"); say = 0; sorun = []
+            for x in s["liste"]:
+                if x["altta"] or x["pasif"] or x["oran"] is None: continue
+                if x["soluk"]: solukta.setdefault(x["yazi"], ad); continue     # beliren/sönen yazı tam görünür olduğu karede ölçülür
+                tamda.add(x["yazi"]); say += 1
+                if x["oran"] < x["esik"]: sorun.append(f'{x["oran"]:.2f} < {x["esik"]}  tuval {x["px"]}px  "{x["yazi"][:46]}"  {x["renk"]}{x["ek"]}')
+            cikti.append((ad, say, sorun, [x["yazi"] for x in s["liste"] if x["oran"] is None and not x["altta"] and not x["kontur"]]))
+            if tur:   # o ekranın kendi yazıları gerçekten ölçüldü mü (arkadaki göstergeler sayıyı doldurmasın)
+                olculdu = {x["yazi"] for x in s["liste"] if not x["altta"] and not x["soluk"] and x["oran"] is not None}
+                for y in pg.evaluate("l => l.map(t)", GEREK[tur]):
+                    if y not in olculdu: sorun.append(f"{tur} ekranı ölçülemedi: {y} yazısı yok")
+                sayac[tur] = say if not sayac[tur] else min(sayac[tur], say)
+            return say
+        def kare(ad):
+            if os.environ.get("KARE"): pg.screenshot(path=os.path.join(os.environ["KARE"], f"{ad}-{tema}-{boy['width']}.png"))
+        ev = pg.evaluate; adim = lambda n: ev("n => __kare(n)", n)
+        ev("t => { save.tema = t; save.sound = false }", {"aydinlik": "acik", "koyu": "koyu"}[tema])
+        adim(3); tuval("dil"); kare("dil")
+        for grafik in ("yuksek", "dusuk"):
+            ev("g => GrafikAyar.ayarla(g)", grafik); g = f" [{grafik}]"
+            for dil in ("tr", "en"):
+                ev("d => { setLang(d); closeOverlay(); G = null; screen = 'home'; save.unlocked = 23; save.stars = {21: 3, 22: 1}; save.best = 48210; noteMsg = null }", dil); e = f" {dil}{g}"
+                for i, ad in ((0, "serbest"), (1, "bölümler")):
+                    ev("i => { save.tab = i; save.chapter = i ? 2 : 0 }", i); adim(2); tuval("menü " + ad + e); kare(f"menu{i}-{dil}-{grafik}")
+                ev("save.chapter = 0"); tuval("menü ilk bölümler" + e)
+                ev("note(t('tipsReset'))"); tuval("kısa bildirim" + e); ev("noteMsg = null")
+                for o in ("help", "full", "exit", "rate"):
+                    ev("o => { openOverlay(o); if (o === 'full') { fullMsg = t('noStore'); fullPrice = '1,99 $' } }", o); adim(1)
+                    if tuval("pencere " + o + e) < 3: cikti.append((o, 0, [o + " penceresi ölçülemedi"], []))
+                    kare(f"{o}-{dil}-{grafik}"); ev("closeOverlay()")
+                for i in range(4):
+                    ev("i => { screen = 'intro'; introPanel = i; introT = 1 }", i); adim(2); tuval(f"giriş {i+1}" + e); kare(f"giris{i}-{dil}-{grafik}")
+                # uçuş ekranı: rehber adımları, dokunmatik ve klavye, uyarı, Kara Kale, radyo
+                ev("MrAnduvFM && Object.assign(MrAnduvFM, { hazir: () => true, durum: () => ({ acik: true, mod: 'radyo', ad: 'Rüzgâr Gülü' }) })")
+                for dok in (True, False):
+                    for a, k in (("move", {}), ("fire", {"move": 1}), ("war", {"move": 1, "fire": 1}), ("spec", {"move": 1, "fire": 1, "war": 1})):
+                        ev("([dok, k, a]) => { save.rb = k; newGame('career', 11); isTouch = dok; G.p.spec = 2 }", [dok, k, a]); adim(12)
+                        if a == "war": ev("spawnWarhead(diff(), 700)")
+                        if a == "spec": ev("G.toast = { text: t('newThreat') + ': ' + t('n_bal'), t: 3 }")
+                        adim(8); tuval(f"rehber {a} {'dokunmatik' if dok else 'klavye'}" + e, "uçuş"); kare(f"rehber-{a}-{int(dok)}-{dil}-{grafik}")
+                    ev("dok => { save.rb = { atla: 1 }; newGame('free', 0); isTouch = dok }", dok); adim(25); tuval("uçuş başı " + e, "uçuş"); kare(f"ucus-basi-{int(dok)}-{dil}-{grafik}")
+                    ev("dok => { newGame('career', 30); isTouch = dok; G.t = 9; G.hintT = 0; G.kills = G.goal; spawnBoss() }", dok); adim(25); tuval("Kara Kale" + e, "uçuş"); adim(80); tuval("Kara Kale" + e, "uçuş"); kare(f"kale-{int(dok)}-{dil}-{grafik}")
+                for ad, mod, sv, js in (("bölüm geçildi", "career", 12, "finish('clear')"), ("bölüm bitti", "career", 12, "finish('over', 'earth')"), ("serbest rekor", "free", 0, "save.best = 0; G.score = 900; finish('over', 'hp')"), ("serbest", "free", 0, "save.best = 99999; finish('over', 'hp')")):
+                    ev("([m, s]) => { newGame(m, s) }", [mod, sv]); adim(60)
+                    ev("G.state = 'pause'"); adim(1); tuval("mola" + e, "mola"); kare(f"mola-{mod}-{dil}-{grafik}"); ev("G.state = 'play'")
+                    ev(js); adim(75); tuval("sonuç " + ad + e, "sonuç"); kare(f"sonuc-{ad.replace(' ', '-')}-{dil}-{grafik}")
+            # gerçek uçuş: yedi bölgenin her biri, en ağır anlar (isabet, kasırga) dahil
+            for bolge in range(7):
+                ev("([b, d]) => { setLang('tr'); save.rb = { atla: 1 }; newGame('career', b * 10 + 5); isTouch = d; G.goal = 999 }", [bolge, bolge % 2 == 0])
+                for k in range(16):
+                    ev(BOT, 22)
+                    if k in (5, 11): ev("G.p.spec = 3; special()")
+                    if k == 8: ev("G.p.inv = 0; damagePlayer()")
+                    if k % 3 == 1: ev("k => G.pu.push({ x: G.p.x, y: G.p.y, k, t: 0, vx: 0, vy: 0 })", ["pow", "shield", "spec", "heart", "earth"][k // 3 % 5])
+                    if ev("G.state") != "play": ev("G.state = 'play'")
+                    tuval(f"uçuş bölge {bolge+1}{g}", "uçuş")
+                    if k in (6, 12): kare(f"ucus-b{bolge+1}-{k}-{grafik}")
+            ev("for (const k in keys) keys[k] = false")
+        yalniz = {y: a for y, a in solukta.items() if y not in tamda}
+        cikti = [(ad, n, s, [x for x in atl if x not in tamda]) for ad, n, s, atl in cikti]   # kenardan yarım görünen yazı, bütün göründüğü karede ölçülmüştür
+        # Ayarlar ve pencereler (sayfa katmanı)
+        ev("closeOverlay(); G = null; screen = 'home'")
+        for dil in ("tr", "en"):
+            ev("d => { setLang(d); openOverlay('settings') }", dil); adim(2); pg.wait_for_timeout(300)
+            if olc("Ayarlar " + dil) < 20: cikti.append(("Ayarlar", 0, ["Ayarlar ekranı ölçülemedi"], []))
+            kare("ayarlar-" + dil)
+            ev("r => [...document.querySelectorAll('#ayarKok button')].find(b => b.textContent.includes(r)).click()", "English" if dil == "tr" else "Türkçe"); pg.wait_for_timeout(200); olc("Ayarlar değişiklik " + dil); kare("ayarlar-degisik-" + dil)
+            ev("overlayGeri()"); pg.wait_for_timeout(200)
+            if olc("Ayarlar çıkış sorusu " + dil) < 3: cikti.append(("çıkış sorusu", 0, ["çıkış sorusu ölçülemedi"], []))
+            kare("ayarlar-soru-" + dil); ev("document.querySelector('.mra-ay-perde [data-s=h]').click()"); pg.wait_for_timeout(200)
+            for ad, ac, kapa, en_az in (("Diğer oyunlarımız", "Vitrin.ac()", "Vitrin.kapat()", 6), ("Tam Sürüm (web)", "WebKilit.ac({ n: 38, dil: lang, ios: '1' })", "WebKilit.kapat()", 4)):
+                ev("() => { " + ac + " }"); pg.wait_for_timeout(300)
+                if olc(ad + " " + dil) < en_az: cikti.append((ad, 0, [ad + " penceresi ölçülemedi"], []))
+                kare(("vitrin-" if "Diğer" in ad else "webkilit-") + dil); ev(kapa)
+        if hatalar: cikti.append(("sayfa", 0, ["sayfa hatası: " + hatalar[0]], []))
+        gz = bag.new_page(); gz.goto("file://" + WWW + "/privacy.html"); s = gz.evaluate(OLC); cikti.append(("gizlilik", s["olculen"], s["sorun"] if s["olculen"] else ["gizlilik sayfası ölçülemedi"], s["atlanan"]))
+        b.close()
+    return tema, boy, sayac, cikti, yalniz
+if __name__ == "__main__":
+    ayar = [(t, {"width": w, "height": h}) for t in ("aydinlik", "koyu") for w, h in ((390, 844), (844, 390))]
+    hata = 0; gorulen = {}; atlananlar = {}
+    if os.environ.get("KARE"): os.makedirs(os.environ["KARE"], exist_ok=True)
+    with ThreadPoolExecutor(2) as h:
+        for tema, boy, sayac, cikti, yalniz in h.map(kos, ayar):
+            print(f"== {tema} {boy['width']}x{boy['height']}: {sum(c[1] for c in cikti)} yazı ölçüldü; en az: " + ", ".join(f"{k} {v}" for k, v in sayac.items()), flush=True)
+            for k, en_az in (("uçuş", 8), ("mola", 6), ("sonuç", 5)):
+                if sayac[k] < en_az: hata += 1; print(f"  HATA: {k} ekranı ölçülemedi")
+            for y, a in yalniz.items(): atlananlar.setdefault(y, a + " (yalnız soluk göründü)")
+            for ad, _, s, atl in cikti:
+                for x in atl: atlananlar.setdefault(x, ad)
+                for x in s:
+                    hata += 1; k = (tema, boy["width"], x.split('"')[1] if '"' in x else x)
+                    o = float(x.split(" <")[0]) if " < " in x else 0
+                    if k not in gorulen or o < gorulen[k][0]: gorulen[k] = (o, f"{ad}: {x}")   # her yazının en kötü hali yazılır
+    for (tema, en, _), (_, x) in gorulen.items(): print(f"  {tema} {en}  {x}")
+    if atlananlar: print("ölçülemeyen:", json.dumps(atlananlar, ensure_ascii=False))
+    print("ayrı yazı =", len(gorulen), " hata =", hata); sys.exit(1 if hata else 0)
