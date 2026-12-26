@@ -62,7 +62,7 @@ TUVAL = r"""(() => {
   const yuzde = (l, p) => l[Math.min(l.length - 1, Math.floor(l.length * p))];
   const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c.getContext('2d', { willReadFrequently: true }) };
   // Sütun sütun (bir harf eni) en kötü karşıtlık: her sütunda yazının en açık/en koyu %10'u × çevrenin en kötü %10'u.
-  function enKotu(yazi, zemin, m, w, h, r, dilim) {
+  function enKotu(yazi, zemin, m, w, h, r, dilim, dolu = 200) {
     let kotu = 99, say = 0; enKotu.yer = '';
     const yakin = new Uint8Array(w * h);   // harfin 2 ile r nokta ötesi, daire (1: ölçülür, 2: harfe bitişik)
     // Harfe bitişik nokta sayılmaz: tarayıcı aynı yazıyı iki tuvalde bir nokta kaydırabilir, o zaman harfin kendi yumuşak kenarı zemin sanılır.
@@ -70,7 +70,7 @@ TUVAL = r"""(() => {
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[(y * w + x) * 4 + 3] > 0) for (let j = Math.max(0, y - 1); j <= Math.min(h - 1, y + 1); j++) for (let i = Math.max(0, x - 1); i <= Math.min(w - 1, x + 1); i++) yakin[j * w + i] = 2;
     for (let x0 = 0; x0 < w; x0 += dilim) {
       const y = [], z = [], zk = [];
-      for (let j = 0; j < h; j++) for (let i = x0; i < Math.min(w, x0 + dilim); i++) { const k = j * w + i, a = m[k * 4 + 3]; if (a > 200) y.push(lum(yazi, k * 4)); else if (yakin[k] === 1) { z.push(lum(zemin, k * 4)); zk.push(k) } }
+      for (let j = 0; j < h; j++) for (let i = x0; i < Math.min(w, x0 + dilim); i++) { const k = j * w + i, a = m[k * 4 + 3]; if (a > dolu) y.push(lum(yazi, k * 4)); else if (yakin[k] === 1) { z.push(lum(zemin, k * 4)); zk.push(k) } }
       if (y.length < 4 || z.length < 6) continue; say++;
       y.sort((a, b) => a - b);
       for (const t of [yuzde(y, .1), yuzde(y, .9)]) {
@@ -99,7 +99,8 @@ TUVAL = r"""(() => {
     yt.globalAlpha = c.globalAlpha; yt.globalCompositeOperation = c.globalCompositeOperation; yt.fillStyle = kontur ? c.strokeStyle : c.fillStyle; yt.fillRect(x - 4000, y - 400, 8000, 800);
     yap();
     b.maske = mt.getImageData(0, 0, w, h).data; b.sonra = c.getImageData(X, Y, w, h).data; b.tuval = c;
-    b.oran = enKotu(yt.getImageData(0, 0, w, h).data, b.sonra, b.maske, w, h, r, b.dilim); b.yer = `${X},${Y} ` + enKotu.yer;
+    const yd = yt.getImageData(0, 0, w, h).data; b.oran = enKotu(yd, b.sonra, b.maske, w, h, r, b.dilim) ?? enKotu(yd, b.sonra, b.maske, w, h, r, b.dilim, 100);   // çok küçük yazıda tam dolu nokta olmayabilir
+    b.yer = `${X},${Y} ` + enKotu.yer;
     if (kontur) { b.oran = null }   // tek başına kontur yazı sayılmaz; dolgusu ayrıca ölçülür
     O.liste.push(b);
   }
@@ -142,8 +143,9 @@ GEREK = {
     "serbest": MENU + ", t('freeDesc'), t('fly'), t('best') + ': ' + N(save.best)",
     "bölümler": MENU + ", `${t('region')} ${save.chapter + 1} · ${regionName(save.chapter)}`, `${t('level')} ${save.chapter * 10 + 1}–${save.chapter * 10 + 10}  ·  ${t('badge').toLowerCase()}`, String(save.chapter * 10 + 1)",
     "bildirim": "t('tipsReset')",
-    "help": "B('help'), t('warn'), ...t('helpTips'), t('ctrlTouch'), t('ctrlKb'), t('ctrlPad'), t('lisans'), t('resetTips'), t('back')",
+    "help": "B('help'), t('warn'), ...t('helpTips'), t('ctrlKb'), t('ctrlPad'), t('lisans'), t('resetTips'), t('back')",
     "full": "'★ ' + B('fullT'), t('fullText').replace('{n}', freeLevels()), ...t('fullList').map(s => '✓  ' + s), t('fullBuy') + ' · 1,99 $', t('restore'), t('notNow'), t('noStore')",
+    # ctrlTouch istenmez: yardım, bilgisayarda onun yerine tam ekran satırını yazar (yine ölçülür)
     "exit": "t('exitQ'), t('exitT'), t('exitNo'), t('exitYes')",
     "rate": "t('rateQ'), t('rateT'), t('rate'), t('suggest'), t('later')",
     "giriş": "t('story')[introPanel], t('tap') + '  ·  ' + (introPanel + 1) + '/4', t('skip')",
