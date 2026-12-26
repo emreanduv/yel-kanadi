@@ -105,7 +105,7 @@ const L = {
     fly: 'UÇ!', best: 'En iyi skor', region: 'Bölge', level: 'Bölüm', badge: '1923 BÖLÜM',
     earth: 'DÜNYA KALKANI', score: 'SKOR', paused: 'DURAKLATILDI', resume: 'Devam', menu: 'Menü',
     retry: 'Tekrar', next: 'Sonraki', over: 'GÖKYÜZÜ KARARDI', overFree: 'UÇUŞ BİTTİ', clear: 'BÖLÜM TAMAM',
-    boss: 'KARA KALE YAKLAŞIYOR', bossDown: 'KARA KALE DÜŞTÜ', goal: 'Hedef', ctrlKb: 'Yön: Ok tuşları / WASD  ·  Ateş: Boşluk  ·  Kasırga: X  ·  Duraklat: P  ·  Mr. Anduv! FM: R  ·  Tam\u00a0ekran:\u00a0F11',
+    boss: 'KARA KALE YAKLAŞIYOR', bossDown: 'KARA KALE DÜŞTÜ', goal: 'Hedef', ctrlKb: 'Yön: Ok tuşları / WASD  ·  Ateş: Boşluk  ·  Kasırga: X  ·  Duraklat: P  ·  Mr. Anduv! FM: R', ctrlTam: 'Tam ekran: F11 (Mac: Ctrl+Cmd+F)',
     ctrlTouch: 'Sol el: uç  ·  Sağ el: ateş ve kasırga', rbMove: 'Ekranın sol yarısında parmağını sürükle: dört yöne uç', rbMoveK: 'W A S D ya da ok tuşlarıyla dört yöne uç', rbFire: 'Sağdaki ATEŞ düğmesine basılı tut', rbFireK: 'Boşluk tuşuna basılı tut: ateş', rbWar: 'Savaş başlığı! Yere düşmeden vur, yoksa Dünya Kalkanı zayıflar', rbSpec: 'Kasırga hazır: dokun, ekrandaki bütün mermiler silinsin', rbSpecK: 'Kasırga hazır: X tuşu, ekrandaki bütün mermiler silinir', rbSkip: 'Rehberi atla', rbDone: 'Hazırsın! Gökyüzü senin.', exitQ: 'Oyundan çıkılsın mı?', exitT: 'İlerlemen kayıtlı, kaldığın yerden devam edersin.', exitYes: 'Çık', exitNo: 'Kal', tap: 'Devam etmek için dokun', skip: 'Geç ›',
     rotate: 'Telefonu yatay çevir', newBest: 'YENİ REKOR!', chooseLang: 'Dil seçin', earthLost: 'Dünya kalkanı çöktü.',
     heroDown: 'Alp düştü.', time: 'Süre', power: 'GÜÇ +', shield: 'KALKAN', heal: 'CAN +', earthUp: 'DÜNYA +',
@@ -128,7 +128,7 @@ const L = {
     fly: 'FLY!', best: 'Best score', region: 'Region', level: 'Level', badge: '1923 LEVELS',
     earth: 'EARTH SHIELD', score: 'SCORE', paused: 'PAUSED', resume: 'Resume', menu: 'Menu',
     retry: 'Retry', next: 'Next', over: 'THE SKY WENT DARK', overFree: 'FLIGHT OVER', clear: 'LEVEL CLEAR',
-    boss: 'THE BLACK FORTRESS APPROACHES', bossDown: 'THE BLACK FORTRESS FELL', goal: 'Goal', ctrlKb: 'Move: Arrows / WASD  ·  Fire: Space  ·  Whirlwind: X  ·  Pause: P  ·  Mr. Anduv! FM: R  ·  Full\u00a0screen:\u00a0F11',
+    boss: 'THE BLACK FORTRESS APPROACHES', bossDown: 'THE BLACK FORTRESS FELL', goal: 'Goal', ctrlKb: 'Move: Arrows / WASD  ·  Fire: Space  ·  Whirlwind: X  ·  Pause: P  ·  Mr. Anduv! FM: R', ctrlTam: 'Full screen: F11 (Mac: Ctrl+Cmd+F)',
     ctrlTouch: 'Left hand: fly  ·  Right hand: fire & whirlwind', rbMove: 'Drag on the left half of the screen: fly in any direction', rbMoveK: 'Fly in any direction with W A S D or the arrow keys', rbFire: 'Hold the FIRE button on the right', rbFireK: 'Hold Space to fire', rbWar: 'Warhead! Hit it before it reaches the ground, or the Earth Shield weakens', rbSpec: 'Whirlwind ready: tap it to wipe every bullet off the screen', rbSpecK: 'Whirlwind ready: press X to wipe every bullet off the screen', rbSkip: 'Skip the guide', rbDone: 'You are ready! The sky is yours.', exitQ: 'Quit the game?', exitT: 'Your progress is saved; you will pick up where you left off.', exitYes: 'Quit', exitNo: 'Stay', tap: 'Tap to continue', skip: 'Skip ›',
     rotate: 'Rotate your phone to landscape', newBest: 'NEW RECORD!', chooseLang: 'Choose language', earthLost: 'The earth shield collapsed.',
     heroDown: 'Alp went down.', time: 'Time', power: 'POWER +', shield: 'SHIELD', heal: 'LIFE +', earthUp: 'EARTH +',
@@ -783,7 +783,7 @@ function drawOverlay(time) {
     const satir = (s, col) => { yy += 24 * wrapText(s, W / 2, yy, 800, 18, col || 'rgba(255,255,255,.88)', 24) + 8; };
     satir(t('warn'), '#ffd27a');
     t('helpTips').forEach(s => satir('• ' + s));
-    yy += 6; satir(t('ctrlTouch'), '#bff7ef'); satir(t('ctrlKb'), '#bff7ef'); satir(t('ctrlPad'), '#bff7ef');
+    yy += 6; satir(t('ctrlTouch'), '#bff7ef'); satir(t('ctrlKb'), '#bff7ef'); satir(t('ctrlTam'), '#bff7ef'); satir(t('ctrlPad'), '#bff7ef');
     wrapText(t('lisans'), W / 2, Math.max(yy + 4, y + 508), 820, 13, 'rgba(255,255,255,.55)', 17);
     button(x + 120, y + 540, 320, 54, t('resetTips'), () => { save.seenIntro = false; save.rb = {}; persist(); note(t('tipsReset')); }, { size: 19 });
     button(x + 470, y + 540, 310, 54, t('back'), closeOverlay, { primary: true, size: 22 });
