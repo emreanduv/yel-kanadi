@@ -3,12 +3,12 @@
 İki ölçüm vardır. OLC: sayfa (DOM) yazıları (Ayarlar, pencereler, gizlilik sayfası). TUVAL: oyunun tuvale çizdiği her yazı (fillText/strokeText);
 yazı çizilmeden hemen önceki ve sonraki gerçek noktalar okunur, yazı rengi harflerin hemen çevresindeki (en çok 3 CSS noktası) gerçek noktalarla karşılaştırılır.
 Gölge ve kontur ancak o çevreyi gerçekten değiştiriyorsa sayılır. Grafik Düşük'te oyun gölge çizmez, bu yüzden iki kademe de ölçülür.
-Normal yazı en az 4,5:1, büyük/kalın en az 3:1 (boy, ekranda göründüğü CSS noktasıdır). Aydınlık ve koyu tema; dik ve yatay telefon, masaüstü.
+Normal yazı en az 4,5:1, büyük/kalın en az 3:1 (boy, ekranda göründüğü CSS noktasıdır). Aydınlık ve koyu tema; dik ve yatay telefon, masaüstü. Çentik ve alt çubuk payı ayrıca taklit edilir.
 Her ekran KENDİ yazılarıyla (tuval) ya da KENDİ görünür penceresiyle (sayfa) doğrulanır; açılmayan ekran hatadır, arkadaki yazı onun yerine sayılmaz.
 Yarı saydam yazı iki ayrı anda ölçülür: saydamlığı değişiyorsa beliren/sönendir ve tam göründüğü karede de ölçülmüş olmalıdır; değişmiyorsa kalıcı soluktur, hatadır.
 Tema yalnız Ayarlar katmanını değiştirir; tuval iki temada aynıdır.
 Yatay telefonda uçuş göstergesinin yazıları ekranda en az 9,5 nokta olmalıdır.
-Kullanım: python3 araclar/testler/kontrast.py [www klasörü]; KARE=<klasör> kareleri yazar; YALNIZ=koyu-844x390 tek ayarı koşar. Sorun varsa, bir ekran açılmazsa ya da bir yazı ölçülemezse çıkış 1."""
+Kullanım: python3 araclar/testler/kontrast.py [www klasörü]; KARE=<klasör> kareleri yazar; YALNIZ=koyu-844x390 (ya da çentik) tek ayarı koşar. Sorun varsa, bir ekran açılmazsa ya da bir yazı ölçülemezse çıkış 1."""
 import os, sys
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
@@ -91,8 +91,9 @@ TUVAL = r"""(() => {
     const X = Math.max(0, Math.floor(Math.min(k[0][0], k[1][0])) - r - 1), Y = Math.max(0, Math.floor(Math.min(k[0][1], k[1][1])) - r - 1), w = Math.min(c.canvas.width, Math.ceil(Math.max(k[0][0], k[1][0])) + r + 1) - X, h = Math.min(c.canvas.height, Math.ceil(Math.max(k[0][1], k[1][1])) + r + 1) - Y;
     let u = null; try { u = UI[UI.length - 1] } catch (e) {}
     const pasif = !!(u && u.disabled && x >= u.x && x <= u.x + u.w && y >= u.y && y <= u.y + u.h);
-    const b = { yazi: String(s), renk: typeof (kontur ? c.strokeStyle : c.fillStyle) === 'string' ? (kontur ? c.strokeStyle : c.fillStyle) : 'gradyan', px, esik: px >= 24 || (kalin >= 700 && px >= 18.66) ? 3 : 4.5, pasif, kontur, sahne, soluk: c.globalAlpha < .97, alfa: c.globalAlpha, X, Y, w, h, r, dilim: Math.max(8, Math.round(boy)) };
+    const b = { kutu: [Math.min(k[0][0], k[1][0]) / dpr, Math.min(k[0][1], k[1][1]) / dpr, Math.max(k[0][0], k[1][0]) / dpr, Math.max(k[0][1], k[1][1]) / dpr], yazi: String(s), renk: typeof (kontur ? c.strokeStyle : c.fillStyle) === 'string' ? (kontur ? c.strokeStyle : c.fillStyle) : 'gradyan', px, esik: px >= 24 || (kalin >= 700 && px >= 18.66) ? 3 : 4.5, pasif, kontur, sahne, soluk: c.globalAlpha < .97, alfa: c.globalAlpha, X, Y, w, h, r, dilim: Math.max(8, Math.round(boy)) };
     if (w < 4 || h < 4) return yap();
+    if (window.__yalnizYer) { b.oran = null; b.bitti = true; O.liste.push(b); return yap() }   // çentik sınaması: yalnız yazının yeri
     const once = c.getImageData(X, Y, w, h), mt = tuval(w, h), yt = tuval(w, h);
     for (const t of [mt, yt]) { if (t === yt) t.putImageData(once, 0, 0); t.setTransform(m.a, m.b, m.c, m.d, m.e - X, m.f - Y) }
     mt.font = c.font; mt.textAlign = c.textAlign; mt.textBaseline = c.textBaseline; mt.fillStyle = mt.strokeStyle = '#fff'; mt.lineWidth = c.lineWidth; ciz.call(mt, s, x, y);
@@ -122,7 +123,7 @@ TUVAL = r"""(() => {
       panel.__olc = 1;
     }
     __kare(1); const { liste, disarida } = O; O = null; liste.forEach(sonHal);
-    const cikti = liste.map(b => ({ yazi: b.yazi, renk: b.renk, px: +b.px.toFixed(1), esik: b.esik, pasif: b.pasif, soluk: b.soluk, alfa: b.alfa, X: b.X, Y: b.Y, kontur: b.kontur, sahne: b.sahne, altta: !!b.altta, oran: b.oran === null ? null : +b.oran.toFixed(2), ek: (b.ek || '') + (b.oran !== null && b.oran < b.esik ? '  @' + b.yer : '') }));
+    const cikti = liste.map(b => ({ yazi: b.yazi, renk: b.renk, px: +b.px.toFixed(1), esik: b.esik, pasif: b.pasif, soluk: b.soluk, alfa: b.alfa, X: b.X, Y: b.Y, kutu: b.kutu,  kontur: b.kontur, sahne: b.sahne, altta: !!b.altta, oran: b.oran === null ? null : +b.oran.toFixed(2), ek: (b.ek || '') + (b.oran !== null && b.oran < b.esik ? '  @' + b.yer : '') }));
     return { liste: cikti, disarida };
   };
 })();"""
@@ -159,6 +160,42 @@ GEREK = {
     "dik": "'⟲  ' + t('rotate')"}
 for a, tr, k in (("move", "rbMove", 1), ("fire", "rbFire", 1), ("war", "rbWar", 0), ("spec", "rbSpec", 1)):
     GEREK["rehber " + a] = f"t('rbSkip'), " + (f"isTouch ? t('{tr}') : t('{tr}K')" if k else f"t('{tr}')")
+UZUN = "Bu Gece Bizim (Alternatif Versiyon)"
+def centik():
+    """Çentik ve alt çubuk payı taklit edilir (iki yöne çevirme dahil): hiçbir yazı, düğme ya da dokunmatik halka payın içine düşmez, oyun alanı değişmez. Uzun parça adı Kara Kale'nin can çubuğuna girmez."""
+    sorun = []; say = 0
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for w, h in ((667, 375), (844, 390), (932, 430)):
+            bag = b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, locale="tr-TR")
+            bag.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("file:", "data:", "blob:")) else r.abort())
+            pg = bag.new_page(); pg.add_init_script(TUVAL); pg.goto("file://" + WWW + "/index.html"); pg.wait_for_timeout(500); ev = pg.evaluate; cdp = bag.new_cdp_session(pg)
+            ev("ad => { window.__yalnizYer = 1; save.sound = false; Object.assign(MrAnduvFM, { hazir: () => true, durum: () => ({ acik: true, mod: 'radyo', ad }) }) }", UZUN); alan = ev("[W, H, sc]")
+            for sol, sag, alt in ((0, 0, 0), (59, 59, 21), (59, 0, 21), (0, 59, 21)):
+                cdp.send("Emulation.setSafeAreaInsetsOverride", {"insets": {"left": sol, "right": sag, "bottom": alt}}); pg.wait_for_timeout(150)
+                if ev("[W, H, sc]") != alan: sorun.append(f"{w}x{h}: çentik payı oyun alanını değiştirdi")
+                for dil in ("tr", "en"):
+                    for ad, js in (("menü", "G = null; screen = 'home'; save.tab = 0"), ("bölümler", "G = null; screen = 'home'; save.tab = 1; save.chapter = 0"), ("giriş", "screen = 'intro'; introPanel = 0; introT = 1"),
+                                   ("uçuş", "save.rb = { atla: 1 }; newGame('free', 0); isTouch = true; G.score = 1234567"), ("uçuş klavye", "newGame('free', 0); isTouch = false"), ("rehber", "save.rb = {}; newGame('career', 11); isTouch = true"),
+                                   ("Kara Kale", "save.rb = { atla: 1 }; newGame('career', 1920); isTouch = true; G.t = 9; G.hintT = 0; G.kills = G.goal; G.score = 1234567; spawnBoss()")):
+                        ev("([d, j]) => { setLang(d); (0, eval)(j) }", [dil, js]); ev("__kare(8)"); l = [x for x in ev("__olcKare()")["liste"] if not x["sahne"] and not x["kontur"]]; yer = f"{w}x{h} pay {sol}/{sag}/{alt} {ad} {dil}"
+                        kutular = [(x["yazi"], x["kutu"]) for x in l] + [("düğme", k) for k in ev("UI.map(u => [ox + u.x * sc, oy + u.y * sc, ox + (u.x + u.w) * sc, oy + (u.y + u.h) * sc])")]
+                        if ad == "menü" or ad == "bölümler": kutular = [(y, k if y != "düğme" else k[:3] + [0]) for y, k in kutular]   # köşe düğmelerinin kenarı alt şeride değebilir, yazısı değmez
+                        if "uçuş" in ad or ad in ("rehber", "Kara Kale"): kutular += [("halka", k) for k in ev("[PAUSE_BTN, FM_BTN, ...(isTouch ? [FIRE_BTN, SPEC_BTN] : [])].map(d => [ox + (d.x - d.r) * sc, oy + (d.y - d.r) * sc, ox + (d.x + d.r) * sc, oy + (d.y + d.r) * sc])")]
+                        for y, k in kutular:
+                            say += 1
+                            if k[0] < sol - .5 or k[2] > w - sag + .5 or k[3] > h - alt + .5: sorun.append(f'çentik/alt çubuk payında  "{y[:40]}"  {yer} {[round(v) for v in k]}')
+                        if len(l) < (3 if ad == "giriş" else 6): sorun.append(f"EKRAN AÇILMADI: {yer}")
+                        if ad == "Kara Kale":
+                            par, sinir = [x for x in l if x["yazi"].startswith("♫")], ev("ox + (W / 2 + 260) * sc")
+                            if not par or not par[0]["yazi"].startswith("♫\uFE0E Bu"): sorun.append(f"parça adı yok ya da okunmuyor: {yer}")
+                            elif par[0]["kutu"][0] < sinir: sorun.append(f'can çubuğunun altında  "{par[0]["yazi"]}"  {yer}, {sinir - par[0]["kutu"][0]:.0f} nokta')
+                        if os.environ.get("KARE") and (sol, sag) != (0, 59): pg.screenshot(path=os.path.join(os.environ["KARE"], f"pay{sol}-{sag}-{ad}-{dil}-{w}.png"))
+            bag.close()
+        pg = b.new_page(); pg.add_init_script("window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} }"); pg.goto("file://" + WWW + "/index.html")
+        if "viewport-fit=cover" not in pg.evaluate("document.querySelector('meta[name=viewport]').content"): sorun.append("uygulamada viewport-fit=cover yok: iPhone çentik payını bildirmez")
+        b.close()
+    return say, sorun
 def kos(ayar):
     tema, boy = ayar; cikti = []; sayac = {}; dik = boy["height"] > boy["width"]
     with sync_playwright() as p:
@@ -267,6 +304,9 @@ if __name__ == "__main__":
     ayar = [(t, {"width": w, "height": h}) for t in ("aydinlik", "koyu") for w, h in ((390, 844), (844, 390), (1280, 800)) if os.environ.get("YALNIZ", "") in f"{t}-{w}x{h}"]
     hata = 0; gorulen = {}
     if os.environ.get("KARE"): os.makedirs(os.environ["KARE"], exist_ok=True)
+    if os.environ.get("YALNIZ", "çentik") in "çentik":
+        n, s = centik(); hata += len(s); print(f"== çentik payı: {n} yazı ve düğme yeri ölçüldü, {len(s)} bulgu", flush=True)
+        for k, x in {(x.split('"')[1] if '"' in x else x): x for x in s}.items(): gorulen[("", "", k)] = (0, x)
     with ThreadPoolExecutor(2) as h:
         for tema, boy, sayac, cikti in h.map(kos, ayar):
             print(f"== {tema} {boy['width']}x{boy['height']}: {sum(c[1] for c in cikti)} yazı ölçüldü; kendi yazısıyla doğrulanan kare: {sum(sayac.values())}, ekran türü: {len(sayac)}", flush=True)
