@@ -3,16 +3,18 @@
 İki ölçüm vardır. OLC: sayfa (DOM) yazıları (Ayarlar, pencereler, gizlilik sayfası). TUVAL: oyunun tuvale çizdiği her yazı (fillText/strokeText);
 yazı çizilmeden hemen önceki ve sonraki gerçek noktalar okunur, yazı rengi harflerin hemen çevresindeki (en çok 3 CSS noktası) gerçek noktalarla karşılaştırılır.
 Gölge ve kontur ancak o çevreyi gerçekten değiştiriyorsa sayılır. Grafik Düşük'te oyun gölge çizmez, bu yüzden iki kademe de ölçülür.
-Normal yazı en az 4,5:1, büyük/kalın en az 3:1 (boy, ekranda göründüğü CSS noktasıdır). Aydınlık ve koyu tema, dik ve yatay telefon.
+Normal yazı en az 4,5:1, büyük/kalın en az 3:1 (boy, ekranda göründüğü CSS noktasıdır). Aydınlık ve koyu tema; dik ve yatay telefon, masaüstü.
+Her ekran KENDİ yazılarıyla (tuval) ya da KENDİ görünür penceresiyle (sayfa) doğrulanır; açılmayan ekran hatadır, arkadaki yazı onun yerine sayılmaz.
+Yarı saydam yazı iki ayrı anda ölçülür: saydamlığı değişiyorsa beliren/sönendir ve tam göründüğü karede de ölçülmüş olmalıdır; değişmiyorsa kalıcı soluktur, hatadır.
 Tema yalnız Ayarlar katmanını değiştirir; tuval iki temada aynıdır.
-Kullanım: python3 araclar/testler/kontrast.py [www klasörü]; KARE=<klasör> kareleri yazar. Sorun varsa ya da uçuş/mola/sonuç ölçülemezse çıkış 1."""
-import os, sys, json
+Kullanım: python3 araclar/testler/kontrast.py [www klasörü]; KARE=<klasör> kareleri yazar; YALNIZ=koyu-844x390 tek ayarı koşar. Sorun varsa, bir ekran açılmazsa ya da bir yazı ölçülemezse çıkış 1."""
+import os, sys
 from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright
 KOK = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WWW = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(KOK, "www")
 # Sayfa (DOM) ölçümü: ortak gövde. Eklenen: üst öğelerin opacity'si yazıya işler; tuvalsiz sayfada (gizlilik) en alttaki zemin beyazdır, atlanmaz.
-OLC = r"""() => {
+OLC = r"""kok => {   // kok: yalnız bu öğenin içi sayılır (arkadaki sayfa ölçümü doldurmasın)
   const lum = c => { const f = v => { v /= 255; return v <= .03928 ? v/12.92 : ((v+.055)/1.055)**2.4 }; return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2]) };
   const renkler = s => [...s.matchAll(/rgba?\(([^)]+)\)/g)].map(m => { const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return [p[0],p[1],p[2],p.length>3?p[3]:1] });
   const kar = (u,a) => [0,1,2].map(i => u[i]*u[3]+a[i]*(1-u[3]));
@@ -33,7 +35,7 @@ OLC = r"""() => {
     return z;
   }
   const sorun = [], atlanan = [], gor = new Set(); let olculen = 0;
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const w = document.createTreeWalker(kok ? document.querySelector(kok) : document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = w.nextNode());) {
     const t = n.textContent.trim(), el = n.parentElement; if (!t || !el || gor.has(el) || /^(SCRIPT|STYLE|OPTION)$/.test(el.tagName)) continue; gor.add(el);
     const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
@@ -61,9 +63,9 @@ TUVAL = r"""(() => {
   // Sütun sütun (bir harf eni) en kötü karşıtlık: her sütunda yazının en açık/en koyu %10'u × çevrenin en kötü %10'u.
   function enKotu(yazi, zemin, m, w, h, r, dilim) {
     let kotu = 99, say = 0; enKotu.yer = '';
-    const yakin = new Uint8Array(w * h);   // harfin 2 ile r nokta ötesi (1: ölçülür, 2: harfe bitişik)
+    const yakin = new Uint8Array(w * h);   // harfin 2 ile r nokta ötesi, daire (1: ölçülür, 2: harfe bitişik)
     // Harfe bitişik nokta sayılmaz: tarayıcı aynı yazıyı iki tuvalde bir nokta kaydırabilir, o zaman harfin kendi yumuşak kenarı zemin sanılır.
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[(y * w + x) * 4 + 3] > 40) for (let j = Math.max(0, y - r); j <= Math.min(h - 1, y + r); j++) for (let i = Math.max(0, x - r); i <= Math.min(w - 1, x + r); i++) yakin[j * w + i] = 1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[(y * w + x) * 4 + 3] > 40) for (let j = Math.max(0, y - r); j <= Math.min(h - 1, y + r); j++) for (let i = Math.max(0, x - r); i <= Math.min(w - 1, x + r); i++) if ((i - x) ** 2 + (j - y) ** 2 <= r * r) yakin[j * w + i] = 1;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (m[(y * w + x) * 4 + 3] > 0) for (let j = Math.max(0, y - 1); j <= Math.min(h - 1, y + 1); j++) for (let i = Math.max(0, x - 1); i <= Math.min(w - 1, x + 1); i++) yakin[j * w + i] = 2;
     for (let x0 = 0; x0 < w; x0 += dilim) {
       const y = [], z = [], zk = [];
@@ -88,7 +90,7 @@ TUVAL = r"""(() => {
     const X = Math.max(0, Math.floor(Math.min(k[0][0], k[1][0])) - r - 1), Y = Math.max(0, Math.floor(Math.min(k[0][1], k[1][1])) - r - 1), w = Math.min(c.canvas.width, Math.ceil(Math.max(k[0][0], k[1][0])) + r + 1) - X, h = Math.min(c.canvas.height, Math.ceil(Math.max(k[0][1], k[1][1])) + r + 1) - Y;
     let u = null; try { u = UI[UI.length - 1] } catch (e) {}
     const pasif = !!(u && u.disabled && x >= u.x && x <= u.x + u.w && y >= u.y && y <= u.y + u.h);
-    const b = { yazi: String(s), renk: typeof (kontur ? c.strokeStyle : c.fillStyle) === 'string' ? (kontur ? c.strokeStyle : c.fillStyle) : 'gradyan', px, esik: px >= 24 || (kalin >= 700 && px >= 18.66) ? 3 : 4.5, pasif, kontur, sahne, soluk: c.globalAlpha < .97, X, Y, w, h, r, dilim: Math.max(8, Math.round(boy)) };
+    const b = { yazi: String(s), renk: typeof (kontur ? c.strokeStyle : c.fillStyle) === 'string' ? (kontur ? c.strokeStyle : c.fillStyle) : 'gradyan', px, esik: px >= 24 || (kalin >= 700 && px >= 18.66) ? 3 : 4.5, pasif, kontur, sahne, soluk: c.globalAlpha < .97, alfa: c.globalAlpha, X, Y, w, h, r, dilim: Math.max(8, Math.round(boy)) };
     if (w < 4 || h < 4) return yap();
     const once = c.getImageData(X, Y, w, h), mt = tuval(w, h), yt = tuval(w, h);
     for (const t of [mt, yt]) { if (t === yt) t.putImageData(once, 0, 0); t.setTransform(m.a, m.b, m.c, m.d, m.e - X, m.f - Y) }
@@ -118,122 +120,156 @@ TUVAL = r"""(() => {
       panel.__olc = 1;
     }
     __kare(1); const { liste, disarida } = O; O = null; liste.forEach(sonHal);
-    const cikti = liste.map(b => ({ yazi: b.yazi, renk: b.renk, px: +b.px.toFixed(1), esik: b.esik, pasif: b.pasif, soluk: b.soluk, kontur: b.kontur, altta: !!b.altta, oran: b.oran === null ? null : +b.oran.toFixed(2), ek: (b.ek || '') + (b.oran !== null && b.oran < b.esik ? '  @' + b.yer : '') }));
+    const cikti = liste.map(b => ({ yazi: b.yazi, renk: b.renk, px: +b.px.toFixed(1), esik: b.esik, pasif: b.pasif, soluk: b.soluk, alfa: b.alfa, X: b.X, Y: b.Y, kontur: b.kontur, sahne: b.sahne, altta: !!b.altta, oran: b.oran === null ? null : +b.oran.toFixed(2), ek: (b.ek || '') + (b.oran !== null && b.oran < b.esik ? '  @' + b.yer : '') }));
     return { liste: cikti, disarida };
   };
 })();"""
-BOT = """(n) => { const D = window.drawGame; window.drawGame = () => {}; for (let i = 0; i < n; i++) {   // gerçek girdiyle uçuş: ateş basılı, en yakın düşmanın hizasına git; can biterse tazele
+# İlk kez uçan bir yazı (ödül, canavar) görününce durur, kalan kare sayısını döner: yazı solmadan ölçülür.
+BOT = """(n) => { const GOR = window.__gor = window.__gor || new Set(); const D = window.drawGame; window.drawGame = () => {}; for (let i = 0; i < n; i++) {   // gerçek girdiyle uçuş: ateş basılı, en yakın düşmanın hizasına git; can biterse tazele
   const p = G.p; let h = null, u = 1e9; for (const e of G.en) { if (e.x < p.x + 40 || e.x > W) continue; const d = Math.abs(e.y - p.y) + (e.x - p.x) * .3; if (d < u) { u = d; h = e } }
   const ty = h ? h.y : 330 + Math.sin(G.t) * 150; keys.Space = true; keys.ArrowUp = ty < p.y - 14; keys.ArrowDown = ty > p.y + 14; keys.ArrowRight = p.x < 330; keys.ArrowLeft = p.x > 420;
-  if (p.hp < 2) p.hp = 3; if (G.earth < 25) G.earth = 90; __kare() } window.drawGame = D }"""
-GEREK = {"uçuş": ["earth", "score"], "mola": ["paused", "resume", "menu", "settings", "help"], "sonuç": ["menu"]}
+  if (p.hp < 2) p.hp = 3; if (G.earth < 25) G.earth = 90; __kare();
+  const y = G.ft.find(f => !GOR.has(f.s) && f.life > .8); if (y) { GOR.add(y.s); window.drawGame = D; return n - i - 1 } } window.drawGame = D; return 0 }"""
+# Her ekranın kendi yazıları (sayfada çalışan JS; oyunun kendi sözlüğünden). Biri tam görünür olarak ölçülmezse ekran açılmamış sayılır.
+BASLIK = "const B = k => t(k).toLocaleUpperCase(lang === 'tr' ? 'tr-TR' : 'en-US'), N = n => n.toLocaleString('tr-TR'); "
+IMZA = "'Bir Mr. Anduv! yapımıdır.'"
+MENU = f"t('title'), t('tag'), t('badge'), t('free'), t('career'), {IMZA}, '× ' + t('sound'), t('share'), '⚙\uFE0E ' + t('settings'), '? ' + t('help')"   # ses testte kapalı
+HUD = "lang === 'tr' ? 'GÜÇ' : 'PWR', t('earth'), Math.round(G.earth) + '%', t('score'), N(G.score), 'FM', ...(G.mode === 'career' ? [t('level') + ' ' + G.level] : [t('free')])"
+DOKUN = "lang === 'tr' ? 'ATEŞ' : 'FIRE', '×' + G.p.spec"
+GEREK = {
+    "dil": f"'Dil seçin  ·  Choose language', 'Türkçe', 'English', {IMZA}",
+    "serbest": MENU + ", t('freeDesc'), t('fly'), t('best') + ': ' + N(save.best)",
+    "bölümler": MENU + ", `${t('region')} ${save.chapter + 1} · ${regionName(save.chapter)}`, `${t('level')} ${save.chapter * 10 + 1}–${save.chapter * 10 + 10}  ·  ${t('badge').toLowerCase()}`, String(save.chapter * 10 + 1)",
+    "bildirim": "t('tipsReset')",
+    "help": "B('help'), t('warn'), ...t('helpTips'), t('ctrlTouch'), t('ctrlKb'), t('ctrlPad'), t('lisans'), t('resetTips'), t('back')",
+    "full": "'★ ' + B('fullT'), t('fullText').replace('{n}', freeLevels()), ...t('fullList').map(s => '✓  ' + s), t('fullBuy') + ' · 1,99 $', t('restore'), t('notNow'), t('noStore')",
+    "exit": "t('exitQ'), t('exitT'), t('exitNo'), t('exitYes')",
+    "rate": "t('rateQ'), t('rateT'), t('rate'), t('suggest'), t('later')",
+    "giriş": "t('story')[introPanel], t('tap') + '  ·  ' + (introPanel + 1) + '/4', t('skip')",
+    "uçuş": HUD, "dokunmatik": HUD + ", " + DOKUN,
+    "kale": "lang === 'tr' ? 'KARA KALE' : 'BLACK FORTRESS', lang === 'tr' ? 'Kara Kale!' : 'Fortress!'",
+    "pankart": "t('boss')", "radyo": "'♫\uFE0E Rüzgâr Gülü'", "ipucu": "isTouch ? t('ctrlTouch') : t('ctrlKb'), t('warn')", "tehdit": "'⚠ ' + t('newThreat') + ': ' + t('n_bal')",
+    "mola": "t('paused'), t('resume'), t('menu'), t('sound') + ': ' + t('off'), t('settings'), t('help')",
+    "sonuç": "`${t('score')}: ${N(G.score)}`, `${t('earth')}: ${Math.round(G.earth)}%`, t('menu')",
+    "clear": "t('clear'), t('next') + ' ›', t('shareWin')", "over": "t('over'), t('earthLost'), t('retry')",
+    "rekor": "t('overFree'), t('heroDown'), t('newBest'), t('retry')", "free": "t('overFree'), t('heroDown'), t('best') + ': ' + N(save.best), t('retry')",
+    "dik": "'⟲  ' + t('rotate')"}
+for a, tr, k in (("move", "rbMove", 1), ("fire", "rbFire", 1), ("war", "rbWar", 0), ("spec", "rbSpec", 1)):
+    GEREK["rehber " + a] = f"t('rbSkip'), " + (f"isTouch ? t('{tr}') : t('{tr}K')" if k else f"t('{tr}')")
 def kos(ayar):
-    tema, boy = ayar; cikti = []; sayac = {"uçuş": 0, "mola": 0, "sonuç": 0}
+    tema, boy = ayar; cikti = []; sayac = {}; dik = boy["height"] > boy["width"]
     with sync_playwright() as p:
         b = p.chromium.launch()
-        bag = b.new_context(viewport=boy, device_scale_factor=2, locale="tr-TR", color_scheme="dark" if tema == "koyu" else "light")
+        bag = b.new_context(viewport=boy, device_scale_factor=2 if min(boy.values()) < 700 else 1, locale="tr-TR", color_scheme="dark" if tema == "koyu" else "light")
         bag.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("file:", "data:", "blob:")) else r.abort())
         pg = bag.new_page(); hatalar = []; pg.on("pageerror", lambda e: hatalar.append(str(e)[:200]))
         pg.add_init_script(TUVAL); pg.goto("file://" + WWW + "/index.html"); pg.wait_for_timeout(700)
         pg.evaluate("document.fonts.ready.then(() => 1)")
-        def olc(ad):
-            s = pg.evaluate(OLC); cikti.append((ad, s["olculen"], s["sorun"], s["atlanan"])); return s["olculen"]
-        solukta, tamda = {}, set()
-        def tuval(ad, tur=None):
-            s = pg.evaluate("__olcKare()"); say = 0; sorun = []
-            for x in s["liste"]:
-                if x["altta"] or x["pasif"] or x["oran"] is None: continue
-                if x["soluk"]: solukta.setdefault(x["yazi"], ad); continue     # beliren/sönen yazı tam görünür olduğu karede ölçülür
-                tamda.add(x["yazi"]); say += 1
+        def olc(ad, kok=None, en_az=1):
+            if kok and not pg.locator(kok).first.is_visible(): cikti.append((ad, 0, [f"EKRAN AÇILMADI: {ad} ({kok} görünmüyor)"], [])); return False
+            pg.evaluate("Promise.race([Promise.allSettled(document.getAnimations().map(a => a.finished)), new Promise(r => setTimeout(r, 3000))]).then(() => 1)")   # açılış canlandırması bitsin
+            s = pg.evaluate(OLC, kok); cikti.append((ad, s["olculen"], s["sorun"] + ([f"EKRAN AÇILMADI: {ad}, {s['olculen']} yazı var, en az {en_az} olmalı"] if s["olculen"] < en_az else []), s["atlanan"])); return True
+        solukta, tamda = {}, set(); anahtar = lambda x: (x["yazi"], round(x["px"]))
+        def tuval(ad, *gerek):
+            """gerek: bu ekranın kendi yazıları (GEREK). Tam görünür ölçülmeyen her biri hatadır."""
+            s = pg.evaluate("__olcKare()"); say = 0; sorun = []; ust = [x for x in s["liste"] if not x["altta"] and not x["pasif"] and not x["kontur"]]
+            istenen = pg.evaluate("() => { " + BASLIK + "return [" + ", ".join(GEREK[g] for g in gerek + (("dik",) if dik else ())) + "] }")
+            soluk = [x for x in ust if x["soluk"]]
+            for x in ust:
+                if x["oran"] is None or x["soluk"]: continue
+                tamda.add(anahtar(x)); say += 1
                 if x["oran"] < x["esik"]: sorun.append(f'{x["oran"]:.2f} < {x["esik"]}  tuval {x["px"]}px  "{x["yazi"][:46]}"  {x["renk"]}{x["ek"]}')
-            cikti.append((ad, say, sorun, [x["yazi"] for x in s["liste"] if x["oran"] is None and not x["altta"] and not x["kontur"]]))
-            if tur:   # o ekranın kendi yazıları gerçekten ölçüldü mü (arkadaki göstergeler sayıyı doldurmasın)
-                olculdu = {x["yazi"] for x in s["liste"] if not x["altta"] and not x["soluk"] and x["oran"] is not None}
-                for y in pg.evaluate("l => l.map(t)", GEREK[tur]):
-                    if y not in olculdu: sorun.append(f"{tur} ekranı ölçülemedi: {y} yazısı yok")
-                sayac[tur] = say if not sayac[tur] else min(sayac[tur], say)
-            return say
+            olculdu = [x["yazi"] for x in ust if x["oran"] is not None and not x["soluk"]]; dizi = " ".join(olculdu)
+            for y in istenen:   # uzun yazı satırlara bölünür: art arda çizilen satırlarda aranır
+                if y not in olculdu and not (len(y) > 30 and y in dizi): sorun.append(f'EKRAN AÇILMADI: {"/".join(gerek)}, "{y[:40]}" tam görünür ölçülmedi')
+            cikti.append((ad, say, sorun, [x["yazi"] for x in ust if x["oran"] is None] + s["disarida"]))
+            if soluk:   # ikinci an: saydamlık değişiyor mu
+                pg.evaluate("__kare(3)"); s2 = [x for x in pg.evaluate("__olcKare()")["liste"] if not x["kontur"]]
+                for x in soluk:
+                    es = [y for y in s2 if y["yazi"] == x["yazi"] and abs(y["px"] - x["px"]) < .2 and abs(y["X"] - x["X"]) + abs(y["Y"] - x["Y"]) < 6]   # aynı yerde: aynı yazının (+100) başka bir kopyası değil
+                    if any(abs(y["alfa"] - x["alfa"]) < .02 for y in es): cikti.append((ad, 1, [f'kalıcı soluk %{x["alfa"]*100:.0f}  tuval {x["px"]}px  "{x["yazi"][:46]}"'], []))
+                    else: solukta.setdefault(anahtar(x), ad)
+            for g in gerek: sayac[g] = sayac.get(g, 0) + 1
         def kare(ad):
             if os.environ.get("KARE"): pg.screenshot(path=os.path.join(os.environ["KARE"], f"{ad}-{tema}-{boy['width']}.png"))
         ev = pg.evaluate; adim = lambda n: ev("n => __kare(n)", n)
         ev("t => { save.tema = t; save.sound = false }", {"aydinlik": "acik", "koyu": "koyu"}[tema])
-        adim(3); tuval("dil"); kare("dil")
+        adim(3); tuval("dil", "dil"); kare("dil")
         for grafik in ("yuksek", "dusuk"):
             ev("g => GrafikAyar.ayarla(g)", grafik); g = f" [{grafik}]"
             for dil in ("tr", "en"):
                 ev("d => { setLang(d); closeOverlay(); G = null; screen = 'home'; save.unlocked = 23; save.stars = {21: 3, 22: 1}; save.best = 48210; noteMsg = null }", dil); e = f" {dil}{g}"
                 for i, ad in ((0, "serbest"), (1, "bölümler")):
-                    ev("i => { save.tab = i; save.chapter = i ? 2 : 0 }", i); adim(2); tuval("menü " + ad + e); kare(f"menu{i}-{dil}-{grafik}")
-                ev("save.chapter = 0"); tuval("menü ilk bölümler" + e)
-                ev("note(t('tipsReset'))"); tuval("kısa bildirim" + e); ev("noteMsg = null")
+                    ev("i => { save.tab = i; save.chapter = i ? 2 : 0 }", i); adim(2); tuval("menü " + ad + e, ad); kare(f"menu{i}-{dil}-{grafik}")
+                ev("save.chapter = 0"); tuval("menü ilk bölümler" + e, "bölümler")
+                ev("note(t('tipsReset'))"); tuval("kısa bildirim" + e, "bildirim"); ev("noteMsg = null")
                 for o in ("help", "full", "exit", "rate"):
                     ev("o => { openOverlay(o); if (o === 'full') { fullMsg = t('noStore'); fullPrice = '1,99 $' } }", o); adim(1)
-                    if tuval("pencere " + o + e) < 3: cikti.append((o, 0, [o + " penceresi ölçülemedi"], []))
+                    tuval("pencere " + o + e, o)
                     kare(f"{o}-{dil}-{grafik}"); ev("closeOverlay()")
                 for i in range(4):
-                    ev("i => { screen = 'intro'; introPanel = i; introT = 1 }", i); adim(2); tuval(f"giriş {i+1}" + e); kare(f"giris{i}-{dil}-{grafik}")
+                    ev("i => { screen = 'intro'; introPanel = i; introT = 1 }", i); adim(2); tuval(f"giriş {i+1}" + e, "giriş"); kare(f"giris{i}-{dil}-{grafik}")
                 # uçuş ekranı: rehber adımları, dokunmatik ve klavye, uyarı, Kara Kale, radyo
                 ev("MrAnduvFM && Object.assign(MrAnduvFM, { hazir: () => true, durum: () => ({ acik: true, mod: 'radyo', ad: 'Rüzgâr Gülü' }) })")
                 for dok in (True, False):
+                    uc = "dokunmatik" if dok else "uçuş"
                     for a, k in (("move", {}), ("fire", {"move": 1}), ("war", {"move": 1, "fire": 1}), ("spec", {"move": 1, "fire": 1, "war": 1})):
                         ev("([dok, k, a]) => { save.rb = k; newGame('career', 11); isTouch = dok; G.p.spec = 2 }", [dok, k, a]); adim(12)
                         if a == "war": ev("spawnWarhead(diff(), 700)")
                         if a == "spec": ev("G.toast = { text: t('newThreat') + ': ' + t('n_bal'), t: 3 }")
-                        adim(8); tuval(f"rehber {a} {'dokunmatik' if dok else 'klavye'}" + e, "uçuş"); kare(f"rehber-{a}-{int(dok)}-{dil}-{grafik}")
-                    ev("dok => { save.rb = { atla: 1 }; newGame('free', 0); isTouch = dok }", dok); adim(25); tuval("uçuş başı " + e, "uçuş"); kare(f"ucus-basi-{int(dok)}-{dil}-{grafik}")
-                    ev("dok => { newGame('career', 30); isTouch = dok; G.t = 9; G.hintT = 0; G.kills = G.goal; spawnBoss() }", dok); adim(25); tuval("Kara Kale" + e, "uçuş"); adim(80); tuval("Kara Kale" + e, "uçuş"); kare(f"kale-{int(dok)}-{dil}-{grafik}")
-                for ad, mod, sv, js in (("bölüm geçildi", "career", 12, "finish('clear')"), ("bölüm bitti", "career", 12, "finish('over', 'earth')"), ("serbest rekor", "free", 0, "save.best = 0; G.score = 900; finish('over', 'hp')"), ("serbest", "free", 0, "save.best = 99999; finish('over', 'hp')")):
+                        adim(8); tuval(f"rehber {a} {'dokunmatik' if dok else 'klavye'}" + e, uc, "radyo", "rehber " + a, *(["tehdit"] if a == "spec" else [])); kare(f"rehber-{a}-{int(dok)}-{dil}-{grafik}")
+                    ev("dok => { save.rb = { atla: 1 }; newGame('free', 0); isTouch = dok }", dok); adim(25); tuval("uçuş başı " + e, uc, "ipucu"); kare(f"ucus-basi-{int(dok)}-{dil}-{grafik}")
+                    ev("dok => { newGame('career', 30); isTouch = dok; G.t = 9; G.hintT = 0; G.kills = G.goal; spawnBoss() }", dok); adim(25); tuval("Kara Kale" + e, uc, "kale", "pankart"); adim(80); tuval("Kara Kale" + e, uc, "kale"); kare(f"kale-{int(dok)}-{dil}-{grafik}")
+                for ad, son, mod, sv, js in (("bölüm geçildi", "clear", "career", 12, "finish('clear')"), ("bölüm bitti", "over", "career", 12, "finish('over', 'earth')"), ("serbest rekor", "rekor", "free", 0, "save.best = 0; G.score = 900; finish('over', 'hp')"), ("serbest", "free", "free", 0, "save.best = 99999; finish('over', 'hp')")):
                     ev("([m, s]) => { newGame(m, s) }", [mod, sv]); adim(60)
                     ev("G.state = 'pause'"); adim(1); tuval("mola" + e, "mola"); kare(f"mola-{mod}-{dil}-{grafik}"); ev("G.state = 'play'")
-                    ev(js); adim(75); tuval("sonuç " + ad + e, "sonuç"); kare(f"sonuc-{ad.replace(' ', '-')}-{dil}-{grafik}")
+                    ev(js); adim(75); tuval("sonuç " + ad + e, "sonuç", son); kare(f"sonuc-{ad.replace(' ', '-')}-{dil}-{grafik}")
             # gerçek uçuş: yedi bölgenin her biri, en ağır anlar (isabet, kasırga) dahil
             for bolge in range(7):
                 ev("([b, d]) => { setLang('tr'); save.rb = { atla: 1 }; newGame('career', b * 10 + 5); isTouch = d; G.goal = 999 }", [bolge, bolge % 2 == 0])
                 for k in range(16):
-                    ev(BOT, 22)
+                    n = 22
+                    while n:
+                        n = ev(BOT, n)
+                        if n: tuval(f"uçuş bölge {bolge+1}{g}", "dokunmatik" if bolge % 2 == 0 else "uçuş")
                     if k in (5, 11): ev("G.p.spec = 3; special()")
                     if k == 8: ev("G.p.inv = 0; damagePlayer()")
                     if k % 3 == 1: ev("k => G.pu.push({ x: G.p.x, y: G.p.y, k, t: 0, vx: 0, vy: 0 })", ["pow", "shield", "spec", "heart", "earth"][k // 3 % 5])
                     if ev("G.state") != "play": ev("G.state = 'play'")
-                    tuval(f"uçuş bölge {bolge+1}{g}", "uçuş")
+                    tuval(f"uçuş bölge {bolge+1}{g}", "dokunmatik" if bolge % 2 == 0 else "uçuş")
                     if k in (6, 12): kare(f"ucus-b{bolge+1}-{k}-{grafik}")
             ev("for (const k in keys) keys[k] = false")
-        yalniz = {y: a for y, a in solukta.items() if y not in tamda}
-        cikti = [(ad, n, s, [x for x in atl if x not in tamda]) for ad, n, s, atl in cikti]   # kenardan yarım görünen yazı, bütün göründüğü karede ölçülmüştür
+        cikti += [(a, 0, [f'hiç tam görünmedi (yalnız yarı saydam)  "{y}"'], []) for (y, _), a in solukta.items() if (y, _) not in tamda]
+        tamyazi = {y for y, _ in tamda}; cikti = [(ad, n, s, [x for x in atl if x not in tamyazi]) for ad, n, s, atl in cikti]   # kenardan yarım görünen yazı, bütün göründüğü karede ölçülmüştür
         # Ayarlar ve pencereler (sayfa katmanı)
         ev("closeOverlay(); G = null; screen = 'home'")
         for dil in ("tr", "en"):
             ev("d => { setLang(d); openOverlay('settings') }", dil); adim(2); pg.wait_for_timeout(300)
-            if olc("Ayarlar " + dil) < 20: cikti.append(("Ayarlar", 0, ["Ayarlar ekranı ölçülemedi"], []))
+            if not olc("Ayarlar " + dil, "#ayarKat", 20): continue
             kare("ayarlar-" + dil)
-            ev("r => [...document.querySelectorAll('#ayarKok button')].find(b => b.textContent.includes(r)).click()", "English" if dil == "tr" else "Türkçe"); pg.wait_for_timeout(200); olc("Ayarlar değişiklik " + dil); kare("ayarlar-degisik-" + dil)
+            ev("r => [...document.querySelectorAll('#ayarKok button')].find(b => b.textContent.includes(r)).click()", "English" if dil == "tr" else "Türkçe"); pg.wait_for_timeout(200); olc("Ayarlar değişiklik " + dil, "#ayarKat", 20); kare("ayarlar-degisik-" + dil)
             ev("overlayGeri()"); pg.wait_for_timeout(200)
-            if olc("Ayarlar çıkış sorusu " + dil) < 3: cikti.append(("çıkış sorusu", 0, ["çıkış sorusu ölçülemedi"], []))
+            olc("Ayarlar çıkış sorusu " + dil, ".mra-ay-perde", 3)
             kare("ayarlar-soru-" + dil); ev("document.querySelector('.mra-ay-perde [data-s=h]').click()"); pg.wait_for_timeout(200)
-            for ad, ac, kapa, en_az in (("Diğer oyunlarımız", "Vitrin.ac()", "Vitrin.kapat()", 6), ("Tam Sürüm (web)", "WebKilit.ac({ n: 38, dil: lang, ios: '1' })", "WebKilit.kapat()", 4)):
+            for ad, ac, kapa, kok, en_az in (("Diğer oyunlarımız", "Vitrin.ac()", "Vitrin.kapat()", ".vtPerde", 6), ("Tam Sürüm (web)", "WebKilit.ac({ n: 38, dil: lang, ios: '1' })", "WebKilit.kapat()", ".wkPerde", 4)):
                 ev("() => { " + ac + " }"); pg.wait_for_timeout(300)
-                if olc(ad + " " + dil) < en_az: cikti.append((ad, 0, [ad + " penceresi ölçülemedi"], []))
+                olc(ad + " " + dil, kok, en_az)
                 kare(("vitrin-" if "Diğer" in ad else "webkilit-") + dil); ev(kapa)
         if hatalar: cikti.append(("sayfa", 0, ["sayfa hatası: " + hatalar[0]], []))
         gz = bag.new_page(); gz.goto("file://" + WWW + "/privacy.html"); s = gz.evaluate(OLC); cikti.append(("gizlilik", s["olculen"], s["sorun"] if s["olculen"] else ["gizlilik sayfası ölçülemedi"], s["atlanan"]))
         b.close()
-    return tema, boy, sayac, cikti, yalniz
+    return tema, boy, sayac, cikti
 if __name__ == "__main__":
-    ayar = [(t, {"width": w, "height": h}) for t in ("aydinlik", "koyu") for w, h in ((390, 844), (844, 390))]
-    hata = 0; gorulen = {}; atlananlar = {}
+    ayar = [(t, {"width": w, "height": h}) for t in ("aydinlik", "koyu") for w, h in ((390, 844), (844, 390), (1280, 800)) if os.environ.get("YALNIZ", "") in f"{t}-{w}x{h}"]
+    hata = 0; gorulen = {}
     if os.environ.get("KARE"): os.makedirs(os.environ["KARE"], exist_ok=True)
     with ThreadPoolExecutor(2) as h:
-        for tema, boy, sayac, cikti, yalniz in h.map(kos, ayar):
-            print(f"== {tema} {boy['width']}x{boy['height']}: {sum(c[1] for c in cikti)} yazı ölçüldü; en az: " + ", ".join(f"{k} {v}" for k, v in sayac.items()), flush=True)
-            for k, en_az in (("uçuş", 8), ("mola", 6), ("sonuç", 5)):
-                if sayac[k] < en_az: hata += 1; print(f"  HATA: {k} ekranı ölçülemedi")
-            for y, a in yalniz.items(): atlananlar.setdefault(y, a + " (yalnız soluk göründü)")
+        for tema, boy, sayac, cikti in h.map(kos, ayar):
+            print(f"== {tema} {boy['width']}x{boy['height']}: {sum(c[1] for c in cikti)} yazı ölçüldü; kendi yazısıyla doğrulanan kare: {sum(sayac.values())}, ekran türü: {len(sayac)}", flush=True)
             for ad, _, s, atl in cikti:
-                for x in atl: atlananlar.setdefault(x, ad)
-                for x in s:
-                    hata += 1; k = (tema, boy["width"], x.split('"')[1] if '"' in x else x)
+                for x in s + [f'ölçülemedi  "{x}"' for x in atl]:
+                    hata += 1; k = (tema, boy["width"], (x[:8] if ' < ' not in x else '') + (x.split('"')[1] if '"' in x else x))
                     o = float(x.split(" <")[0]) if " < " in x else 0
                     if k not in gorulen or o < gorulen[k][0]: gorulen[k] = (o, f"{ad}: {x}")   # her yazının en kötü hali yazılır
     for (tema, en, _), (_, x) in gorulen.items(): print(f"  {tema} {en}  {x}")
-    if atlananlar: print("ölçülemeyen:", json.dumps(atlananlar, ensure_ascii=False))
     print("ayrı yazı =", len(gorulen), " hata =", hata); sys.exit(1 if hata else 0)
