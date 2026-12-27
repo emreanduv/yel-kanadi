@@ -180,7 +180,6 @@ def centik():
                                    ("Kara Kale", "save.rb = { atla: 1 }; newGame('career', 1920); isTouch = true; G.t = 9; G.hintT = 0; G.kills = G.goal; G.score = 1234567; spawnBoss()")):
                         ev("([d, j]) => { setLang(d); (0, eval)(j) }", [dil, js]); ev("__kare(8)"); l = [x for x in ev("__olcKare()")["liste"] if not x["sahne"] and not x["kontur"]]; yer = f"{w}x{h} pay {sol}/{sag}/{alt} {ad} {dil}"
                         kutular = [(x["yazi"], x["kutu"]) for x in l] + [("düğme", k) for k in ev("UI.map(u => [ox + u.x * sc, oy + u.y * sc, ox + (u.x + u.w) * sc, oy + (u.y + u.h) * sc])")]
-                        if ad == "menü" or ad == "bölümler": kutular = [(y, k if y != "düğme" else k[:3] + [0]) for y, k in kutular]   # köşe düğmelerinin kenarı alt şeride değebilir, yazısı değmez
                         if "uçuş" in ad or ad in ("rehber", "Kara Kale"): kutular += [("halka", k) for k in ev("[PAUSE_BTN, FM_BTN, ...(isTouch ? [FIRE_BTN, SPEC_BTN] : [])].map(d => [ox + (d.x - d.r) * sc, oy + (d.y - d.r) * sc, ox + (d.x + d.r) * sc, oy + (d.y + d.r) * sc])")]
                         for y, k in kutular:
                             say += 1
@@ -192,6 +191,20 @@ def centik():
                             elif par[0]["kutu"][0] < sinir: sorun.append(f'can çubuğunun altında  "{par[0]["yazi"]}"  {yer}, {sinir - par[0]["kutu"][0]:.0f} nokta')
                         if os.environ.get("KARE") and (sol, sag) != (0, 59): pg.screenshot(path=os.path.join(os.environ["KARE"], f"pay{sol}-{sag}-{ad}-{dil}-{w}.png"))
             bag.close()
+        # sayfa katmanı (Ayarlar): düğmeler ve son satır ana ekran çizgisinin üstünde, dik ve yatay
+        for w, h, yan, alt in ((390, 844, 0, 34), (844, 390, 59, 21)):
+            pg = b.new_page(viewport={"width": w, "height": h}); pg.goto("file://" + WWW + "/index.html"); pg.wait_for_timeout(300)
+            pg.context.new_cdp_session(pg).send("Emulation.setSafeAreaInsetsOverride", {"insets": {"left": yan, "right": yan, "bottom": alt}})
+            pg.evaluate("setLang('tr'); screen = 'home'; openOverlay('settings')"); pg.wait_for_timeout(300)
+            for sec, ne in ((".ay-onay button", "Ayarlar kaydet çubuğu"), ("#ayarSurum", "Ayarlar son satır")):
+                if ne.endswith("satır"): pg.evaluate("document.getElementById('ayarKat').scrollTop = 1e6"); pg.wait_for_timeout(100)
+                for y in pg.evaluate("s => [...document.querySelectorAll(s)].map(e => e.getBoundingClientRect().bottom)", sec) or [9999]:
+                    say += 1
+                    if y > h - alt + .5: sorun.append(f'çentik/alt çubuk payında  "{ne}"  {w}x{h} alt {alt}: {y:.0f}')
+            pg.evaluate("() => { const d = document.querySelector('#ayarKok .sp.kirmizi'), k = document.getElementById('ayarKat'); k.scrollTop += d.getBoundingClientRect().bottom - innerHeight + 2; silSor() }"); pg.wait_for_timeout(100)
+            r = pg.evaluate("(() => { const r = document.getElementById('silHayir').getBoundingClientRect(); return [r.right, r.bottom, r.width] })()"); say += 1
+            if r[2] < 1 or r[0] > w - yan + .5 or r[1] > h - alt + .5: sorun.append(f'çentik/alt çubuk payında  "Verilerimi sil sorusu"  {w}x{h}: {r}')
+            pg.close()
         pg = b.new_page(); pg.add_init_script("window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} }"); pg.goto("file://" + WWW + "/index.html")
         if "viewport-fit=cover" not in pg.evaluate("document.querySelector('meta[name=viewport]').content"): sorun.append("uygulamada viewport-fit=cover yok: iPhone çentik payını bildirmez")
         b.close()

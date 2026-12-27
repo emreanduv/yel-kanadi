@@ -1,5 +1,7 @@
-Step-by-step guide for new players: learn to fly, fire, stop warheads and use the whirlwind while you play, or tap "Skip the guide". On Android the Back button now asks before closing the game and pauses during play.
+Text is now easy to read against bright skies and light backgrounds too.
 
-Fixed stutter while music is playing; smooth again.
+The flight display is larger on phones: power, score, level and Earth Shield are easier to see.
 
-The first 38 levels are now free: try the game for longer before the Full Version. If you are already past 38, you can play on to the next multiple of 38. Nothing changes if you already own the Full Version.
+Erase my data now asks in a separate window, so rushed taps cannot erase your progress.
+
+Guide text and long song names no longer overlap other parts of the display.
