@@ -45,6 +45,9 @@ jobs:
           [ -n "$AD" ] || { echo "::error::builds dalında imzalı AAB yok (yükleme anahtarı sırrı eksik); Play'e gönderilmedi."; exit 1; }
           git show "FETCH_HEAD:$AD" > "$RUNNER_TEMP/app.aab"
           SURUM=$(basename "$AD" | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)
+          # Dalda duran eski paket yeniden gönderilmez: paketin sürümü main'deki sürümle aynı olmalı
+          SIMDI=$(python3 -c "import json;print(json.load(open('package.json'))['version'])")
+          [ "$SURUM" = "$SIMDI" ] || { echo "::error::Paket eski: $AD sürüm ${SURUM:-yok}, main'deki sürüm $SIMDI; Play'e gönderilmedi."; exit 1; }
           echo "Paket: $AD (sürüm $SURUM)"
           echo "yol=$RUNNER_TEMP/app.aab" >> $GITHUB_OUTPUT; echo "surum=$SURUM" >> $GITHUB_OUTPUT
       - uses: actions/setup-python@v5
