@@ -1,5 +1,7 @@
-Yeni oyunculara adım adım rehber: uçmayı, ateş etmeyi, savaş başlığını ve kasırgayı oynarken öğretir; istersen "Rehberi atla". Android'de geri tuşu artık oyunu kapatmadan önce sorar, oyun sırasında molaya alır.
+Yazılar artık parlak gökyüzünde ve açık zeminlerde de rahat okunuyor.
 
-Müzik açıkken yaşanan takılma giderildi, oyun yeniden akıcı.
+Telefonda uçuş göstergeleri büyüdü: güç, skor, bölüm ve Dünya Kalkanı yazıları daha kolay seçiliyor.
 
-İlk 38 bölüm artık ücretsiz: Tam Sürüm'den önce oyunu daha uzun dene. 38'i çoktan geçtiysen kaldığın yerin üstündeki ilk 38 katına kadar sürersin. Tam Sürüm'ü alanlar için hiçbir şey değişmedi.
+Verilerimi sil artık ayrı bir pencerede soruyor; art arda dokunmak kaydını silmez.
+
+Rehber yazıları ve uzun şarkı adları başka göstergelerin üstüne binmiyor.

@@ -1,0 +1,9 @@
+Text is now easy to read against bright skies and light backgrounds too.
+
+The flight display is larger on phones: power, score, level and Earth Shield are easier to see.
+
+The display and buttons now stay clear of the notch and the line at the bottom of the screen.
+
+Delete my data now asks in a separate window, so rushed taps cannot erase your progress.
+
+Guide text and long song names no longer overlap other parts of the display.
