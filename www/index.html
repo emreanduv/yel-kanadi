@@ -31,6 +31,13 @@ canvas{position:absolute;left:0;top:0;display:block}
 #ayarKat .ay-surum{text-align:center;font-size:13px;color:#5c5950;margin:0 0 calc(16px + env(safe-area-inset-bottom,0px))}
 #ayarKat.koyu .ay-surum{color:#b4c2bb}
 #ayarKat button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+#silKat{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:60;padding:16px;background:#0009;font-family:"Exo 2","Trebuchet MS",sans-serif}
+#silKutu{box-sizing:border-box;width:100%;max-width:460px;padding:18px;border-radius:16px;border:1px solid #0fa3a0;background:#fffaf0;color:#1d2b38;text-align:center}
+#silKat.koyu #silKutu{background:#142431;color:#eafffc}
+#silKutu h3{margin:0 0 8px;font-size:22px;font-weight:900}#silKutu p{margin:0 0 14px;font-size:16px;line-height:1.4}
+#silKutu button{display:block;width:100%;min-height:48px;margin:10px 0 0;border:0;border-radius:12px;font:inherit;font-weight:800;font-size:17px;cursor:pointer}
+#silEvet{background:#b3261e;color:#fff}#silHayir{background:#2fe3cf;color:#05252a}#silKutu button:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+@media (max-height:480px){#silKutu{max-width:600px;display:flex;flex-wrap:wrap;gap:10px}#silKutu h3,#silKutu p{width:100%;margin:0}#silKutu button{flex:1;width:auto;margin:0}}
 #ayarKok .ay-bt.pri,.mra-ay-perde .mra-ay .ay-bt.pri{background:linear-gradient(180deg,#34803f,#2a6e34)} /* G154: beyaz yazı 4,5:1 (ortak ayarlar.js üst durağı 4,18) */
 .mra-ay-tost,.mra-ay-perde{font-family:"Exo 2","Trebuchet MS",sans-serif}
 </style>
@@ -39,6 +46,7 @@ canvas{position:absolute;left:0;top:0;display:block}
 <canvas id="c"></canvas>
 <div id="pay"></div>
 <div id="ayarKat" role="dialog" aria-modal="true"><div class="ay-kutu"><div class="ay-bas"><h2 id="ayarBas"></h2><button type="button" class="ay-geri" id="ayarGeri"></button></div><div id="ayarKok"></div><p class="ay-surum" id="ayarSurum"></p></div></div>
+<div id="silKat" role="dialog" aria-modal="true" aria-labelledby="silH"><div id="silKutu"><h3 id="silH"></h3><p id="silM"></p><button type="button" id="silEvet"></button><button type="button" id="silHayir"></button></div></div>
 <script>
 'use strict';
 /* =========================================================
@@ -106,7 +114,8 @@ async function restoreFull(loud) {
 }
 setTimeout(() => { if (!save.full && IAP()) restoreFull(false); }, 2500);
 try { Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); } catch (e) {}
-function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+let silindi = false;   // Verilerimi sil'den sonra, sayfa yenilenene kadar süren oyun eski kaydı geri yazamaz
+function persist() { if (silindi) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
 
 /* ---------------- Dil ---------------- */
 let lang = save.lang === 'en' ? 'en' : 'tr';
@@ -625,13 +634,13 @@ function setSound(on) { save.sound = on; persist(); if (master) master.gain.valu
 
 /* ---------------- Ayarlar, Nasıl Oynanır, Puan, Paylaş, Bize yaz, Verilerimi sil (Mr. Anduv! standardı) ---------------- */
 if (window.GrafikAyar) GrafikAyar.kur({ dil: () => lang, kendiliginden: false });   // G152
-let overlay = null, eraseArm = 0, noteMsg = null;
+let overlay = null, noteMsg = null;
 function fmKur() { if (!window.MrAnduvFM) return; MrAnduvFM.sustur(!save.sound); MrAnduvFM.kur({ taban: 'muzik/', dil: lang || 'tr' }).then(() => { if (screen !== 'game') MrAnduvFM.acilis(); }); }
 setTimeout(() => { if (save.lang) fmKur(); }, 0);
 function setLang(l) { lang = l === 'en' ? 'en' : 'tr'; save.lang = lang; persist(); try { document.documentElement.lang = lang; } catch (e) {} fmKur(); }
-function openOverlay(k) { if (overlay === 'settings' && k !== 'settings') ayarGizle(); overlay = k; eraseArm = 0; navKey = ''; if (k === 'settings') ayarAc(); if (k === 'rate') { save.rateAsks = (save.rateAsks || 0) + 1; persist(); } }
-function closeOverlay() { if (overlay === 'settings') ayarGizle(); overlay = null; eraseArm = 0; navKey = ''; }
-function overlayGeri() { if (overlay === 'settings' && window.AyarEkrani) AyarEkrani.cik(closeOverlay); else closeOverlay(); }
+function openOverlay(k) { if (overlay === 'settings' && k !== 'settings') ayarGizle(); overlay = k; navKey = ''; if (k === 'settings') ayarAc(); if (k === 'rate') { save.rateAsks = (save.rateAsks || 0) + 1; persist(); } }
+function closeOverlay() { if (overlay === 'settings') ayarGizle(); overlay = null; navKey = ''; }
+function overlayGeri() { if (silKat.style.display === 'flex') { silKapat(); return; } if (overlay === 'settings' && window.AyarEkrani) AyarEkrani.cik(closeOverlay); else closeOverlay(); }
 /* ---------------- Adım adım rehber (Testers Community, 23 Ara 2026): oyuncu yapana kadar kalır, "Rehberi atla" ---------------- */
 const RB_ADIM = ['move', 'fire', 'war', 'spec'];
 function rbKayit() { if (!save.rb) save.rb = {}; return save.rb; }
@@ -718,13 +727,28 @@ function mailUs(konu) {
   const body = `\n\n---\nYel Kanadı ${SURUM} · ${platform()} · ${navigator.userAgent.slice(0, 120)}\n${t('level')}: ${save.unlocked} · ${t('best')}: ${save.best} · ${lang}`;
   location.href = 'mai' + 'lto:' + (window.FEEDBACK_MAIL || '') + '?subject=' + encodeURIComponent('Yel Kanadı ' + SURUM + (konu ? ' · ' + konu : '')) + '&body=' + encodeURIComponent(body);
 }
-function eraseData() {
-  if (!eraseArm) { eraseArm = 1; setTimeout(() => { eraseArm = 0; }, 4000); return; }
-  eraseArm = 0;
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) {} try { window.GrafikAyar && GrafikAyar.ayarla('oto'); } catch (e) {} try { window.YaziBoyutu && YaziBoyutu.ayarla('oto'); } catch (e) {}
-  try { if (window.BildirimOrtak) BildirimOrtak.sil(); } catch (e) {}
-  const l = lang; save = { unlocked: 1, stars: {}, best: 0, sound: true, seenIntro: false, tab: 0, chapter: 0, lang: l, rateAsks: 0, rated: 0, full: save.full ? 1 : 0 }; persist(); setSound(true);
-  note(t('erased'));
+// Verilerimi sil: ayrı soru penceresi. "Vazgeç" tam dokunulan yere gelir ve "Evet, sil" ilk 0,6 sn işlemez; art arda dokunuş silemez.
+const silKat = document.getElementById('silKat'), silHayir = document.getElementById('silHayir');
+let silAn = 0;
+const silBas = () => document.querySelector('#ayarKok .sp.kirmizi');
+function silSor() {
+  const r = silBas().getBoundingClientRect(), k = document.getElementById('silKutu');
+  for (const [i, x] of [['silH', at('silS')], ['silM', at('silM')], ['silEvet', at('silE')], ['silHayir', at('silV')]]) document.getElementById(i).textContent = x;
+  silKat.classList.toggle('koyu', temaKoyu()); silKat.style.display = 'flex'; k.style.transform = '';
+  const q = k.getBoundingClientRect(), v = silHayir.getBoundingClientRect(), kay = (a, z, m, o0, o1) => Math.max(8 - a, Math.min(m - 8 - z, o0 - o1));
+  k.style.transform = `translate(${kay(q.left, q.right, innerWidth, r.left + r.width / 2, v.left + v.width / 2)}px,${kay(q.top, q.bottom, innerHeight, r.top + r.height / 2, v.top + v.height / 2)}px)`;
+  silAn = Date.now(); silHayir.focus({ preventScroll: true });
+}
+function silKapat() { silKat.style.display = 'none'; const b = silBas(); if (b) b.focus({ preventScroll: true }); }
+silHayir.onclick = silKapat;
+document.getElementById('silEvet').onclick = () => { if (Date.now() - silAn < 600) return; eraseData(); };
+function eraseData() {   // ilerleme ve ayarlar (ses, grafik, yazı boyutu, titreşim, radyo) gider; Tam Sürüm ve dil seçimi kalır; oyun baştan açılır
+  silindi = true; try { if (window.BildirimOrtak) BildirimOrtak.sil(); } catch (e) {}
+  try {
+    for (const k of [SAVE_KEY, SAVE_KEY + '·eski', 'mranduv_ses_ayar', 'mranduv_grafik', 'mranduv_grafik_oto', 'mranduv_yazi', 'mrAnduvTitresim', 'mrAnduvHis', 'mrAnduvFM']) localStorage.removeItem(k);
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ lang, full: save.full ? 1 : 0 }));
+  } catch (e) {}
+  location.reload();
 }
 function onOff(v) { return v ? t('on') : t('off'); }
 /* ---------------- Ayarlar ekranı (G162 CBM düzeni, G163 Otomatik, G164 Yazı boyutu; Emre 26 Ara 2026: ayarlar bütün ürünlerde eşit) ---------------- */
@@ -738,7 +762,7 @@ const AYT = {
     yardim: '💬 Yardım ve destek', nasil: '❓ Nasıl Oynanır', nasilA: 'Kontroller, ipuçları ve rehber.', ac: 'Aç',
     puan: '⭐ Puan ver', puanA: 'Beğendiysen mağazada bir puan çok yardımcı olur.', oner: '📣 Arkadaşına öner', onerA: 'Oyunu bir arkadaşına gönder.', gonder: 'Gönder',
     yaz: '✉️ Bize yaz', yazA: 'Hata, öneri ya da soru: doğrudan yapımcıya gider.', diger: '🎲 Diğer oyunlarımız', digerA: 'Mr. Anduv! oyunları ve uygulamaları.', gor: 'Gör',
-    lis: '📜 Lisanslar ve kaynaklar', sil: '🗑️ Verilerimi sil', silA: 'İlerleme, yıldızlar ve ayarlar silinir. Tam Sürüm kalır.', silB: 'Sil', silE: 'Emin misin? Bir daha bas' },
+    lis: '📜 Lisanslar ve kaynaklar', sil: '🗑️ Verilerimi sil', silA: 'İlerleme, yıldızlar ve ayarlar silinir. Tam Sürüm kalır.', silB: 'Sil', silS: 'Verilerin silinsin mi?', silM: 'İlerleme, yıldızlar ve ayarlar silinir; geri alınamaz. Tam Sürüm satın alımın ve dil seçimin kalır.', silE: 'Evet, sil', silV: 'Vazgeç' },
   en: { oyun: '🎮 Game', ses: '🔈 Sound', sesA: 'All game sound. When off, music and effects are silent.', dilA: 'The game language.',
     tema: '🌓 Theme', temaA: 'Colour of the settings and menu screens. System follows your phone’s dark/light setting.', sis: 'System', acik: 'Light', koyu: 'Dark',
     tit: '📳 Vibration', titA: 'The phone vibrates on hits and explosions.', bil: '🔔 Notifications', bilA: 'Daily mission and new level reminders.',
@@ -746,7 +770,7 @@ const AYT = {
     yardim: '💬 Help and support', nasil: '❓ How to Play', nasilA: 'Controls, tips and the guide.', ac: 'Open',
     puan: '⭐ Rate', puanA: 'If you like it, a store rating helps a lot.', oner: '📣 Tell a friend', onerA: 'Send the game to a friend.', gonder: 'Send',
     yaz: '✉️ Write to us', yazA: 'Bug, idea or question: goes straight to the developer.', diger: '🎲 Our other games', digerA: 'Mr. Anduv! games and apps.', gor: 'See',
-    lis: '📜 Licences and sources', sil: '🗑️ Erase my data', silA: 'Progress, stars and settings are erased. Full Version stays.', silB: 'Erase', silE: 'Sure? Tap again' }
+    lis: '📜 Licences and sources', sil: '🗑️ Erase my data', silA: 'Progress, stars and settings are erased. Full Version stays.', silB: 'Erase', silS: 'Erase your data?', silM: 'Progress, stars and settings are erased. This cannot be undone. Your Full Version purchase and language choice stay.', silE: 'Yes, erase', silV: 'Cancel' }
 };
 function at(k) { return (AYT[lang] || AYT.tr)[k]; }
 function temaKoyu() { const v = save.tema || 'oto'; if (v === 'koyu') return true; if (v === 'acik') return false; try { return matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { return true; } }
@@ -776,13 +800,13 @@ function ayarAc() {
     { baslik: at('yaz'), aciklama: at('yazA'), dugmeler: [[at('gonder'), () => mailUs('')]] });
   if (window.Vitrin && Vitrin.liste().length) yr.push({ baslik: at('diger'), aciklama: at('digerA'), dugmeler: [[at('gor'), ayrilVe(() => { closeOverlay(); Vitrin.ac(); })]] });
   yr.push({ baslik: at('lis'), aciklama: t('lisans') },
-    { baslik: at('sil'), aciklama: at('silA'), dugmeler: [[eraseArm ? at('silE') : at('silB'), () => { eraseData(); ayarAc(); if (eraseArm) setTimeout(() => { if (overlay === 'settings' && !eraseArm) ayarAc(); }, 4100); }, 'kirmizi']] });
+    { baslik: at('sil'), aciklama: at('silA'), dugmeler: [[at('silB'), silSor, 'kirmizi']] });
   gruplar.push({ baslik: at('yardim'), satirlar: yr });
   AyarEkrani.ac(document.getElementById('ayarKok'), { dil: () => lang, koyu: temaKoyu, gruplar, kaydedildi: () => ayarAc() });
 }
 function ayarGizle() { ayarKat.style.display = 'none'; try { document.activeElement && document.activeElement.blur(); } catch (e) {} }
 function ayarOdak(d) {
-  const l = [...ayarKat.querySelectorAll('button:not([disabled])')]; if (!l.length) return;
+  const l = [...(silKat.style.display === 'flex' ? silKat : ayarKat).querySelectorAll('button:not([disabled])')]; if (!l.length) return;
   const i = l.indexOf(document.activeElement), n = l[(i + d + l.length) % l.length] || l[0];
   n.focus(); n.scrollIntoView({ block: 'nearest' });
 }
@@ -944,7 +968,7 @@ function pollPad() {
   if (Object.keys(pr).some(k => pr[k]) || ax || ay || st.rt) { ensureAudio(); isTouch = false; }
   // menü / duraklatma / sonuç
   const playing = screen === 'game' && G && G.state === 'play';
-  if (overlay === 'settings') { if (pr.np) ayarOdak(-1); if (pr.nn) ayarOdak(1); if (pr.a && document.activeElement && ayarKat.contains(document.activeElement)) document.activeElement.click(); if (pr.bb || pr.start) overlayGeri(); return; }
+  if (overlay === 'settings') { if (pr.np) ayarOdak(-1); if (pr.nn) ayarOdak(1); if (pr.a && document.activeElement && (ayarKat.contains(document.activeElement) || silKat.contains(document.activeElement))) document.activeElement.click(); if (pr.bb || pr.start) overlayGeri(); return; }
   if (overlay) { if (pr.np) navInput('prev'); if (pr.nn) navInput('next'); if (pr.a) navInput('a'); if (pr.bb || pr.start) closeOverlay(); return; }
   if (screen === 'intro') { if (pr.a || pr.start) nextPanel(); if (pr.bb) { save.seenIntro = true; persist(); newGame('career', 1); } return; }
   if (!playing) {
