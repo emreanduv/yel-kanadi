@@ -201,6 +201,9 @@ def centik():
                 for y in pg.evaluate("s => [...document.querySelectorAll(s)].map(e => e.getBoundingClientRect().bottom)", sec) or [9999]:
                     say += 1
                     if y > h - alt + .5: sorun.append(f'çentik/alt çubuk payında  "{ne}"  {w}x{h} alt {alt}: {y:.0f}')
+            pg.evaluate("() => { const d = document.querySelector('#ayarKok .sp.kirmizi'), k = document.getElementById('ayarKat'); k.scrollTop += d.getBoundingClientRect().bottom - innerHeight + 2; silSor() }"); pg.wait_for_timeout(100)
+            r = pg.evaluate("(() => { const r = document.getElementById('silHayir').getBoundingClientRect(); return [r.right, r.bottom, r.width] })()"); say += 1
+            if r[2] < 1 or r[0] > w - yan + .5 or r[1] > h - alt + .5: sorun.append(f'çentik/alt çubuk payında  "Verilerimi sil sorusu"  {w}x{h}: {r}')
             pg.close()
         pg = b.new_page(); pg.add_init_script("window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'ios', Plugins: {} }"); pg.goto("file://" + WWW + "/index.html")
         if "viewport-fit=cover" not in pg.evaluate("document.querySelector('meta[name=viewport]').content"): sorun.append("uygulamada viewport-fit=cover yok: iPhone çentik payını bildirmez")

@@ -736,7 +736,8 @@ function silSor() {
   for (const [i, x] of [['silH', at('silS')], ['silM', at('silM')], ['silEvet', at('silE')], ['silHayir', at('silV')]]) document.getElementById(i).textContent = x;
   silKat.classList.toggle('koyu', temaKoyu()); silKat.style.display = 'flex'; k.style.transform = '';
   const q = k.getBoundingClientRect(), v = silHayir.getBoundingClientRect(), kay = (a, z, m, o0, o1) => Math.max(8 - a, Math.min(m - 8 - z, o0 - o1));
-  k.style.transform = `translate(${kay(q.left, q.right, innerWidth, r.left + r.width / 2, v.left + v.width / 2)}px,${kay(q.top, q.bottom, innerHeight, r.top + r.height / 2, v.top + v.height / 2)}px)`;
+  const p = getComputedStyle(document.getElementById('pay')), pay = x => parseFloat(p[x]) || 0;   // çentik ve ana ekran çizgisi payı (bkz. resize)
+  k.style.transform = `translate(${kay(q.left, q.right, innerWidth - pay('height'), r.left + r.width / 2, v.left + v.width / 2)}px,${kay(q.top, q.bottom, innerHeight - pay('paddingBottom'), r.top + r.height / 2, v.top + v.height / 2)}px)`;
   silAn = Date.now(); silHayir.focus({ preventScroll: true });
 }
 function silKapat() { silKat.style.display = 'none'; const b = silBas(); if (b) b.focus({ preventScroll: true }); }
