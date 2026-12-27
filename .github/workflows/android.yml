@@ -1,8 +1,5 @@
 name: Android (Google Play paketi)
 on:
-  push:
-    branches: [main]
-    paths: ['store/TETIK-ANDROID']
   workflow_dispatch:
     inputs:
       version_name:
