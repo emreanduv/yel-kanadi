@@ -955,10 +955,14 @@ function navInput(k) {
   for (let i = 0; i < n; i++) { focusIdx = (focusIdx + (k === 'prev' ? -1 : 1) + n) % n; if (!UI[focusIdx].disabled) break; }
   sfx('ui');
 }
+/* Kol uçuşta koparsa (oyun-kolu.js bildirir) mola açılır. Dönen kolu uyandıran basış molada seçim yapmaz: bütün düğmeler bırakılana kadar kol okunmaz. */
+let kolBekle = false;
+window.kolKoptu = () => { kolBekle = true; if (screen === 'game' && G && G.state === 'play' && !overlay) G.state = 'pause'; };
 function pollPad() {
   const list = navigator.getGamepads ? navigator.getGamepads() : [];
   let gp = null; for (const g of list) if (g && g.connected) { gp = g; break; }
   if (!gp) { pad = null; return; }
+  if (kolBekle) { if (gp.buttons.some(x => x.pressed) || gp.axes.slice(0, 2).some(x => Math.abs(x) > 0.5)) { pad = null; return; } kolBekle = false; }
   const b = i => !!(gp.buttons[i] && gp.buttons[i].pressed);
   let ax = gp.axes[0] || 0, ay = gp.axes[1] || 0; if (Math.abs(ax) < 0.2) ax = 0; if (Math.abs(ay) < 0.2) ay = 0;
   const st = { ax, ay, up: b(12), down: b(13), left: b(14), right: b(15), a: b(0), bb: b(1), x: b(2), y: b(3), rt: b(7) || b(5), lt: b(6) || b(4), start: b(9) };
@@ -1711,7 +1715,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 </script>
-<script src="iletisim.js"></script><script src="bildirim-ortak.js"></script><script src="vitrin.js"></script><script src="bildirim-paket.js"></script>
+<script src="oyun-kolu.js"></script><script>/* Oynarken kol koparsa mola: ortak çekirdek burada yalnız kopmayı dinler. Tuşları oyunun kendi kodu okur; çekirdeğin taklit tuşları oyuna ulaşmadan durdurulur. */(function(){if(!window.OyunKolu)return;var esle={};['a','b','x','y','lb','rb','lt','rt','geri','baslat'].forEach(function(k){esle[k]='Unidentified'});['keydown','keyup'].forEach(function(t){addEventListener(t,function(e){if(e._oyunKolu)e.stopImmediatePropagation()},true)});OyunKolu.kur({dil:function(){return lang},esle:esle,koptu:function(){if(window.kolKoptu)window.kolKoptu()}})})();</script><script src="iletisim.js"></script><script src="bildirim-ortak.js"></script><script src="vitrin.js"></script><script src="bildirim-paket.js"></script>
 <script>/* Ekran uyanık kalsın (web, PWA, VR tarayıcı): dokunulmasa da kararmasın */(function(){var k=null;function al(){try{if(!k&&navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(x){k=x;x.addEventListener('release',function(){k=null;});}).catch(function(){});}catch(e){}}['pointerdown','keydown','touchend'].forEach(function(e){addEventListener(e,al,{passive:true});});document.addEventListener('visibilitychange',al);al();})();</script>
 </body>
 </html>
