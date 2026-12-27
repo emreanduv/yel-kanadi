@@ -1,4 +1,6 @@
-# Yel Kanadı — Google Play üretim erişimi başvurusu (taslak)
+# Yel Kanadı — Google Play üretim erişimi başvurusu
+
+**Gönderildi: 27 Aralık 2026, 10:11.** Google incelemesi genellikle 7 gün. Formda her cevap en çok 300 karakter; gönderilen metinler aşağıdakilerin kısaltılmış hâlidir. İlk yıl yükleme: "0 - 10 bin". 8. cevapta mağaza açıklaması güncellemesi yazılmadı (henüz yapılmadı).
 
 Kaynak: Testers Community raporları (23 Aralık 2026, `yel_feedback.pdf`, `yel_production.pdf`).
 Hazır şablon cevaplar gerçek sürece göre düzeltildi: yapılmamış bir şey yapılmış gibi yazılmaz (test geri bildirim standardı, madde 8).
